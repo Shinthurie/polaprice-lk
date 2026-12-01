@@ -1,0 +1,11 @@
+[prices] raw rows: 57,096
+[prices] zero prices in source treated as missing: 85
+[prices] duplicates: 0
+[prices] items with >=90% coverage: 105, >=80%: 106, <50%: 11
+[prices] weeks: 468 (2017-01-W1 .. 2026-09-W4), items: 122, categories: 23
+[prices] observed prices: 51,962 (91.0%); large weekly jumps flagged: 12
+[fx] daily rows: 5,285 (2005-01-03 .. 2026-11-30)
+[fuel] revisions: 184 (1990-03-01 .. 2026-11-30)
+[weather] daily rows: 43,884, locations: 12, missing precipitation: 0
+[drivers] rows: 468, columns: 53, rows with any missing driver: 0
+[merged] rows: 57,096, columns: 64
