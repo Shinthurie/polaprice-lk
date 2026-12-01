@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model training artefacts
+catboost_info/
+optuna*.db
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets
+.env
+kaggle.json
+.streamlit/secrets.toml
+
+# Kaggle staging folder (duplicates data/)
+kaggle_upload/

@@ -1,0 +1,6 @@
+* text=auto
+*.png binary
+*.xlsx binary
+*.parquet binary
+*.cbm binary
+*.joblib binary

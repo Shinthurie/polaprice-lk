@@ -1,0 +1,25 @@
+# Pinned versions (Python 3.11). No deep learning / neural network libraries, per module rules.
+
+# Core
+pandas==3.1.2
+numpy==2.4.6
+pyarrow==26.0.1
+openpyxl==3.1.5
+requests==2.34.2
+
+# Machine learning
+scikit-learn==1.9.1
+lightgbm==4.7.0
+catboost==1.2.10
+optuna==5.1.0
+shap==0.51.0
+joblib==1.6.0
+
+# Visualisation and app
+matplotlib==3.11.2
+seaborn==0.13.2
+plotly==7.2.0
+streamlit==1.68.0
+
+# Tests
+pytest==9.2.0
