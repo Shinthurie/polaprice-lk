@@ -101,10 +101,11 @@ REGION_NAMES = {
     "colombo": "Colombo",
 }
 
-# Categories treated as "volatile" in the evaluation breakdown
+# Categories treated as "volatile" in the evaluation breakdown: median |4-week log change| >= 5%
+# (computed in notebooks/01_eda.ipynb). Leaves look volatile but are stable in most weeks (2.6%).
 VOLATILE_CATEGORIES = [
-    "Up Country Vegetables", "Low Country Vegetables", "Leaves", "Potatoes",
-    "Red Onions", "Big Onions", "Sea Fish (Large)", "Sea Fish (Small)", "Fruits",
+    "Up Country Vegetables", "Low Country Vegetables", "Red Onions", "Big Onions", "Betel Leaves",
+    "Eggs", "Potatoes", "Fruits", "Arecanuts", "Sea Fish (Small)", "Sea Fish (Large)",
 ]
 
 # Showcase items for plots / report (product codes; local big onions have only 23% coverage,
