@@ -36,7 +36,7 @@ Rebuild: `python src/collect_data.py` (re-download, optional) → `python src/bu
 
 ## Setup
 ```bash
-git clone https://github.com/<your-username>/polaprice-lk.git
+git clone https://github.com/Shinthurie/polaprice-lk.git
 cd polaprice-lk
 python -m venv .venv
 .venv\Scripts\activate            # Windows   (macOS/Linux: source .venv/bin/activate)
@@ -55,4 +55,4 @@ Open-Meteo.com (CC BY 4.0). Built with pandas, scikit-learn, LightGBM, CatBoost,
 AI assistance (Claude) was used for guidance and code generation.
 
 ## Author
-<Your name>: CM3720 Machine Learning
+Shinthurie Markandakuganathan: CM3720 Machine Learning

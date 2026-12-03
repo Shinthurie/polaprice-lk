@@ -89,7 +89,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--username", required=True, help="your Kaggle username")
     ap.add_argument("--slug", default="sri-lanka-food-prices-and-drivers")
-    ap.add_argument("--author", default="<Your Name>", help="name for the citation line")
+    ap.add_argument("--author", default="Shinthurie Markandakuganathan", help="name for the citation line")
     args = ap.parse_args()
 
     out = config.ROOT / "kaggle_upload"

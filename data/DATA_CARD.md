@@ -107,4 +107,4 @@ DCS publishes weeks as W1–W4 of each month without exact dates. This dataset a
 Original data © Department of Census and Statistics Sri Lanka, Central Bank of Sri Lanka and Ceylon Petroleum Corporation: public statistics, reproduced with attribution. Weather data © Open-Meteo.com, CC BY 4.0.
 This compiled dataset is released under **CC BY 4.0**. Please credit the original publishers and this dataset.
 
-> <Your Name> (2026). *Sri Lanka Food Prices & Drivers 2017–2026* [Data set]. Kaggle. <dataset URL>
+> Shinthurie Markandakuganathan (2026). *Sri Lanka Food Prices & Drivers 2017–2026* [Data set]. Kaggle. <dataset URL>
