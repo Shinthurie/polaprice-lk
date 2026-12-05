@@ -1,0 +1,23 @@
+{
+  "horizon": 1,
+  "method": "weighted_average",
+  "intercept": 0.0,
+  "w_lgbm": 0.8,
+  "w_cat": 0.2,
+  "cv_mae_logret": {
+    "lightgbm": 0.04559477681631472,
+    "catboost": 0.04602340531033261,
+    "weighted_average": 0.04556685725898687,
+    "stacking_ridge": 0.046223475054364804
+  },
+  "weighted_average": {
+    "intercept": 0.0,
+    "w_lgbm": 0.8,
+    "w_cat": 0.2
+  },
+  "stacking_ridge": {
+    "intercept": -0.000274290355150759,
+    "w_lgbm": 0.9322121294469291,
+    "w_cat": 0.4668758039963496
+  }
+}
