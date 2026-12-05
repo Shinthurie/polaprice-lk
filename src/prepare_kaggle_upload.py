@@ -113,7 +113,7 @@ def main():
         "title": "Sri Lanka Food Prices & Drivers 2017-2026",
         "subtitle": "Weekly Colombo retail prices of 122 foods + FX, fuel & regional weather",
         "id": f"{args.username}/{args.slug}",
-        "licenses": [{"name": "CC-BY-4.0"}],
+        "licenses": [{"name": "CC-BY-SA-4.0"}],
         "keywords": ["food", "economics", "time series", "asia", "regression", "tabular"],
         "description": description,
         "resources": resources,

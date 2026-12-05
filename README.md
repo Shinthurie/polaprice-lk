@@ -16,8 +16,8 @@
 ## 1. Problem
 Sri Lanka's 2022 economic crisis caused extreme food price swings. Shortages, a collapsing rupee (about Rs. 200 → Rs. 360
 per US dollar) and fuel price hikes (auto diesel Rs. 121 → Rs. 460 per litre) pushed many items up by more than 100%
-within months. Volatility continues: in September 2026 tomatoes were 115% and green chillies 99% more expensive than a
-year earlier (Department of Census and Statistics).
+within months. Volatility continues: in September 2026 tomatoes cost 110% and green chillies 128% more than in September
+2025 (monthly average of DCS weekly retail prices, Colombo).
 
 Households, canteens, small retailers and farmers make weekly buying and selling decisions with **no forward-looking
 price information**: official statistics only describe the past. PolaPrice LK learns from about 10 years of official
@@ -115,7 +115,7 @@ with empirical coverage reported on the test set.
 Both base models' SHAP values are computed with exact TreeSHAP. Because the ensemble is a linear combination of the two
 models, its SHAP values are exactly the same weighted combination of theirs (SHAP is additive). The project produces global
 importance, dependence and local waterfall plots, and the app shows a per-forecast chart plus the **top 3 reasons in plain
-English** (e.g. *"Rain in Nuwara Eliya / Welimada over the last 4 weeks was 310 mm, which is pushing the price up"*).
+English** (e.g. *"Rain in Nuwara Eliya / Welimada over the last 4 weeks was 310 mm — this is pushing the forecast up (+4.2%)."*).
 
 ## 4. Results (hold-out 2025–2026)
 _Filled in after the final evaluation._
