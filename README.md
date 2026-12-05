@@ -1,58 +1,235 @@
 # 🥕 PolaPrice LK: Sri Lanka Food Price Forecaster
 
-> CM3720 Machine Learning: Continuous Assessment
-> Forecasting weekly food prices in Colombo markets 1 and 4 weeks ahead, with SHAP explanations.
+> **CM3720 Machine Learning: Continuous Assessment** · Shinthurie Markandakuganathan
+>
+> Forecasts the retail price of 106 food items in Colombo markets **1 week and 4 weeks ahead**, gives a likely
+> price range, and **explains every forecast with SHAP** in plain language. *Pola* means "market" in Sinhala.
 
-## Problem
-Sri Lanka's 2022 economic crisis caused extreme food price swings, and volatility continues: in September 2026 tomatoes
-were 115% and green chillies 99% more expensive than a year earlier. Households, small food businesses and farmers
-make weekly decisions with no forward-looking price information. **PolaPrice LK** learns from ~10 years of official
-weekly retail prices and the drivers behind them (the rupee, fuel prices, rain in growing regions, rough seas,
-festival seasons). It forecasts each item's price and explains *why* using SHAP.
-
-## Links
-| Item | Link |
+| | Link |
 |---|---|
-| 📊 Dataset (Kaggle) | _to be added_ |
-| 🚀 Live app | _to be added_ |
+| 💻 Source code | https://github.com/Shinthurie/polaprice-lk |
+| 📊 Dataset (Kaggle) | _to be added after publishing_ |
+| 🚀 Live app (Streamlit) | _to be added after deployment_ |
 
-## Dataset: *Sri Lanka Food Prices & Drivers 2017–2026* (built for this project)
-| Source | Data |
+---
+
+## 1. Problem
+Sri Lanka's 2022 economic crisis caused extreme food price swings. Shortages, a collapsing rupee (about Rs. 200 → Rs. 360
+per US dollar) and fuel price hikes (auto diesel Rs. 121 → Rs. 460 per litre) pushed many items up by more than 100%
+within months. Volatility continues: in September 2026 tomatoes were 115% and green chillies 99% more expensive than a
+year earlier (Department of Census and Statistics).
+
+Households, canteens, small retailers and farmers make weekly buying and selling decisions with **no forward-looking
+price information**: official statistics only describe the past. PolaPrice LK learns from about 10 years of official
+weekly retail prices together with the drivers behind them (the rupee, fuel prices, rain in the growing regions, rough
+seas for fish, festival seasons) and forecasts where each price is heading, with the main reasons.
+
+**Who benefits:** households budgeting, restaurant and canteen owners, small retailers, farmers timing their sales,
+and journalists or policy analysts tracking food inflation.
+
+## 2. Dataset: *Sri Lanka Food Prices & Drivers 2017–2026* (built for this project)
+| Source | Publisher | Used for |
+|---|---|---|
+| Weekly retail prices | Department of Census and Statistics (DCS) | Target: 122 items, 23 categories, Colombo District |
+| Daily exchange rates | Central Bank of Sri Lanka (CBSL) | USD/LKR level and changes |
+| Fuel price revisions | Ceylon Petroleum Corporation (Ceypetco) | Diesel and petrol prices |
+| Daily weather | Open-Meteo (ERA5 reanalysis, CC BY 4.0) | Rain, temperature and wind at 12 growing and fishing locations |
+
+- **57,096 rows × 64 columns**: 468 DCS weeks (2017-01-W1 → 2026-09-W4) × 122 items; 91% of item-weeks have an observed price.
+- DCS publishes **4 weeks per month** (W1–W4), not ISO weeks. Assumed day ranges: W1 = days 1–7, W2 = 8–14, W3 = 15–21, W4 = 22–month end.
+- Missing prices are kept blank with a reason (not available, Avurudu, Easter attack, curfew, election, zero in source) and are **never forward-filled as targets**.
+- 12 extreme week-to-week jumps are flagged (`qc_large_weekly_jump`), checked in the EDA and kept.
+- Full column dictionary, processing steps and limitations: [`data/DATA_CARD.md`](data/DATA_CARD.md).
+
+| File | Rows | Description |
+|---|---|---|
+| `data/processed/food_prices_with_drivers.csv` | 57,096 | Main model-ready table: price + all weekly drivers |
+| `data/processed/prices_weekly_long.csv` | 57,096 | Cleaned prices only |
+| `data/processed/weekly_drivers.csv` | 468 | One row per week: FX, fuel, weather, calendar |
+| `data/raw/` | – | The four source files exactly as collected (6 Dec 2026) |
+
+## 3. Method
+
+### 3.1 Task
+- **Unit:** one (item, week *t*) row, using only information available at the end of week *t*.
+- **Target:** log price change over horizon *h* ∈ {1, 4} weeks: `y = log(price[t+h]) − log(price[t])`.
+  Log returns put Rs. 50 bread and Rs. 4,500 mutton on the same scale, so **one global model per horizon** learns from all items.
+- **Forecast price:** `price[t] × exp(ŷ)`. **Direction:** *Rise* if ŷ > +5%, *Fall* if ŷ < −5%, else *Stable*.
+  ±5% sits above the typical monthly move of stable packaged goods.
+- **Items modelled:** the 106 items observed in at least 80% of weeks.
+
+### 3.2 Features (all from data at or before week *t*)
+| Group | Features |
 |---|---|
-| Department of Census and Statistics | Weekly retail prices, 122 items, 468 weeks (2017–2026) |
-| Central Bank of Sri Lanka | Daily USD/LKR exchange rates |
-| Ceylon Petroleum Corporation | Fuel price revisions |
-| Open-Meteo | Daily weather for 12 growing and fishing locations |
+| Own price history | Log returns over 1, 2, 4, 8, 13, 26, 52 weeks; price vs 52-week mean; 8-week volatility; same-period change last year; weeks since last observed price |
+| Cross-item | Mean 4-week return of the item's category (excluding the item) |
+| Exchange rate | USD/LKR level, 4- and 13-week change |
+| Fuel | Diesel and petrol 92 prices, 4- and 13-week change, revised this week / in the last 4 weeks |
+| Weather (item-relevant) | Rain over 1, 2, 4 weeks, heavy-rain days, temperature, fishing-port wind, taken from **the item's own producing region** (table below) |
+| Calendar | Month, week of month, monsoon, cultivation season; Avurudu / Christmas falling inside the forecast period (known in advance) |
+| Categorical | Category, product, unit, market basket |
 
-57,096 rows × 64 columns. Full documentation: [`data/DATA_CARD.md`](data/DATA_CARD.md).
-Rebuild: `python src/collect_data.py` (re-download, optional) → `python src/build_dataset.py`.
+| Categories | Weather region |
+|---|---|
+| Up-country vegetables, potatoes | Nuwara Eliya, Badulla (Welimada) |
+| Low-country vegetables, leaves, fruits | Dambulla, Matale, Kurunegala |
+| Red onions | Jaffna |
+| Big onions | Matale, Dambulla |
+| Rice | Anuradhapura, Polonnaruwa |
+| Coconut, oils and fats | Kurunegala |
+| Sea fish, dried fish | Wind and rain at Negombo, Galle, Trincomalee |
+| Other (imported / packaged) | Colombo rain only |
 
-## Approach
-- Global gradient-boosted tree models (**LightGBM + CatBoost ensemble**) forecasting log price change at 1 and 4 weeks
-- Baselines: naive "no change", seasonal naive, Ridge regression, decision tree
-- Time-based validation (train ≤ 2024, test 2025–2026), Optuna hyperparameter tuning
-- **SHAP** explanations, globally and for every forecast in the app
-- No deep learning / neural networks (module requirement)
+**No leakage:** [`tests/test_no_leakage.py`](tests/test_no_leakage.py) corrupts every price and driver after a cut-off
+week and checks that no feature at or before the cut-off changes.
 
-## Setup
+### 3.3 Validation: time-based only
+A random split would let the model learn from weeks *after* the ones it is tested on (e.g. the 2022 crisis dynamics) and
+would inflate the scores, so all splits follow time.
+- **Hold-out test:** 2025-01-W1 → the latest week with a known target (2026). Used once, for the final evaluation.
+- **Tuning:** rolling-origin CV on data ≤ 2024: train ≤ 2021 → validate 2022; ≤ 2022 → 2023; ≤ 2023 → 2024.
+- **Deployment model:** refit on all available data.
+
+### 3.4 Models
+| Role | Model |
+|---|---|
+| Baseline | Naive "no change" (ŷ = 0), the bar to beat; MASE is measured against it |
+| Baseline | Seasonal naive (last year's change over the same period) |
+| Baseline | Ridge regression (lecture model, baseline only) |
+| Baseline | Single decision tree (lecture model, baseline only) |
+| Main | **LightGBM** (L1 objective, robust to price spikes) |
+| Main | **CatBoost** (MAE loss, native categorical handling with ordered boosting) |
+| **Final** | **Ensemble of LightGBM + CatBoost**: weighted average or Ridge stacking on out-of-fold predictions, whichever is better in CV |
+
+**Why gradient-boosted trees:** tabular data with mixed numeric and categorical features, non-linear interactions (rain
+matters for carrots but not for sugar; the exchange rate matters for imported goods), missing values and outliers.
+Boosted trees are state of the art for this kind of data, fast to retrain weekly, and work exactly with TreeSHAP.
+**No deep learning or neural networks** are used (module rule; the data is also small and tabular).
+
+**Tuning:** Optuna (TPE sampler, seed 42) minimising the mean rolling-CV MAE of log returns, with early stopping on each fold.
+
+**Prediction intervals:** 80% split-conformal intervals from per-category residual quantiles on the 2024 validation year,
+with empirical coverage reported on the test set.
+
+### 3.5 Explainability (SHAP)
+Both base models' SHAP values are computed with exact TreeSHAP. Because the ensemble is a linear combination of the two
+models, its SHAP values are exactly the same weighted combination of theirs (SHAP is additive). The project produces global
+importance, dependence and local waterfall plots, and the app shows a per-forecast chart plus the **top 3 reasons in plain
+English** (e.g. *"Rain in Nuwara Eliya / Welimada over the last 4 weeks was 310 mm, which is pushing the price up"*).
+
+## 4. Results (hold-out 2025–2026)
+_Filled in after the final evaluation._
+
+Baselines so far (MASE < 1 means better than "no change"):
+
+| Model | MASE h=1 | MASE h=4 | Direction accuracy h=4 |
+|---|---|---|---|
+| Naive (no change) | 1.000 | 1.000 | 0.577 |
+| Seasonal naive | 1.752 | 1.608 | 0.518 |
+| Ridge | 1.036 | 1.080 | 0.569 |
+| Decision tree | 1.020 | 1.015 | 0.599 |
+
+## 5. The app
+A Streamlit app with four pages:
+1. **🔮 Forecast:** choose category → item → horizon (and optionally the price you see today). Shows the forecast price,
+   % change, a Rise / Stable / Fall badge, an 80% likely range, the price history chart and **"Why?"** with SHAP reasons.
+2. **🧪 What-if:** change rain in the growing region, the USD/LKR rate and the diesel price and see how the forecast and
+   its explanation change (a scenario tool).
+3. **📊 Market outlook:** 4-week outlook for all items, with the biggest expected rises and falls.
+4. **ℹ️ About:** data sources and links, model and test metrics, limitations and a disclaimer.
+
+The app does no training: it loads saved models and small Parquet files, so it starts fast.
+
+## 6. Repository structure
+```
+polaprice-lk/
+├── app/
+│   └── app.py                    # Streamlit application
+├── data/
+│   ├── raw/                      # 4 source files exactly as collected
+│   ├── processed/                # built by src/build_dataset.py
+│   ├── app/                      # small Parquet files used by the app
+│   └── DATA_CARD.md              # dataset documentation (also the Kaggle description)
+├── models/                       # tuned parameters, ensemble weights, intervals, metrics, deployment models
+├── notebooks/
+│   ├── 01_eda.ipynb              # exploratory data analysis
+│   ├── 02_baselines_and_models.ipynb
+│   └── 03_shap_explainability.ipynb
+├── reports/
+│   ├── figures/                  # all figures used in the report and slides
+│   └── tables/                   # evaluation tables
+├── src/
+│   ├── config.py                 # paths, horizons, thresholds, CV folds, item→region map, seed
+│   ├── collect_data.py           # downloads the raw sources
+│   ├── build_dataset.py          # raw → processed (cleaning, week alignment, joins, QC)
+│   ├── prepare_kaggle_upload.py  # stages the dataset + metadata for Kaggle
+│   ├── features.py               # time-aware feature engineering
+│   ├── baselines.py              # baselines and evaluation metrics
+│   ├── train.py                  # Optuna tuning + fits for LightGBM and CatBoost
+│   ├── ensemble.py               # ensemble weights / stacking + conformal intervals
+│   ├── evaluate.py               # hold-out comparison tables and plots
+│   ├── explain.py                # SHAP values, plots and plain-English reasons
+│   ├── predict.py                # shared inference used by the app
+│   └── export_app_data.py        # final refit + app data export
+├── tests/
+│   ├── test_build_dataset.py
+│   └── test_no_leakage.py
+├── requirements.txt              # pinned runtime dependencies
+└── requirements-dev.txt          # + Jupyter tools for the notebooks
+```
+
+## 7. Setup and running
+Requires **Python 3.11**.
 ```bash
 git clone https://github.com/Shinthurie/polaprice-lk.git
 cd polaprice-lk
 python -m venv .venv
-.venv\Scripts\activate            # Windows   (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
-python src/build_dataset.py
-streamlit run app/app.py
+.venv\Scripts\activate                 # Windows   (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt        # or requirements-dev.txt for the notebooks
+
+python src/build_dataset.py            # raw → processed (optional: python src/collect_data.py re-downloads)
+python src/baselines.py --horizon 4    # baseline scores (also --horizon 1)
+python src/train.py --horizon 4        # Optuna tuning + fits (also --horizon 1); about 45 min per horizon
+python src/ensemble.py --horizon 4     # ensemble + conformal intervals (also --horizon 1)
+python src/evaluate.py                 # comparison tables and figures
+python src/explain.py                  # SHAP figures
+python src/export_app_data.py          # deployment models + app data
+pytest -q                              # tests
+streamlit run app/app.py               # run the app locally
 ```
-_Training and evaluation commands will be added as the project progresses._
 
-## Repository structure
-See `CLAUDE.md` (section 7).
+## 8. Deployment
+The app is deployed on **Streamlit Community Cloud** from this public repository (branch `main`, main file `app/app.py`,
+Python 3.11). Hugging Face Spaces (Streamlit SDK) is the fallback with the same code. Streamlit Cloud puts idle apps to
+sleep, so open the link once to wake it.
 
-## Acknowledgements and sources
-Department of Census and Statistics Sri Lanka · Central Bank of Sri Lanka · Ceylon Petroleum Corporation ·
-Open-Meteo.com (CC BY 4.0). Built with pandas, scikit-learn, LightGBM, CatBoost, Optuna, SHAP and Streamlit.
-AI assistance (Claude) was used for guidance and code generation.
+## 9. Limitations
+- Prices are **Colombo District retail averages**, not national or wholesale prices.
+- DCS changed the surveyed markets in February 2023 (14 → 10 markets); this is included as a feature.
+- Weather is **reanalysis model data** at one representative point per location, not rain-gauge readings.
+- Sudden shocks such as the 2022 crisis are very hard to forecast from past data.
+- The naive "no change" forecast is very strong for stable packaged goods; the model adds most value for volatile items
+  (vegetables, onions, fish) and for direction and risk signals.
+- Week day ranges are an assumption; moving festivals (Vesak, Poson) are not included.
+
+## 10. Future work
+Wholesale prices (CBSL daily price report, Dambulla economic centre), automatic monthly data refresh, more regions,
+a Sinhala/Tamil interface and SMS price alerts for farmers.
+
+## 11. References and acknowledgements
+- Department of Census and Statistics Sri Lanka, *Open market retail prices* dashboard: https://www.statistics.gov.lk/DashBoard/Prices/
+- Central Bank of Sri Lanka, exchange rates: https://www.cbsl.gov.lk/en/rates-and-indicators/exchange-rates
+- Ceylon Petroleum Corporation, historical fuel prices: https://ceypetco.gov.lk/marketing-sales/historical-prices/
+- Open-Meteo Historical Weather API (CC BY 4.0): https://open-meteo.com/
+- Ke et al. (2017), *LightGBM: A highly efficient gradient boosting decision tree*, NeurIPS.
+- Prokhorenkova et al. (2018), *CatBoost: unbiased boosting with categorical features*, NeurIPS.
+- Akiba et al. (2019), *Optuna: A next-generation hyperparameter optimization framework*, KDD.
+- Lundberg & Lee (2017), *A unified approach to interpreting model predictions*, NeurIPS; Lundberg et al. (2020), *From local explanations to global understanding with explainable AI for trees*, Nature Machine Intelligence.
+- Angelopoulos & Bates (2021), *A gentle introduction to conformal prediction and distribution-free uncertainty quantification*.
+- pandas, NumPy, scikit-learn, Matplotlib, seaborn, Plotly and Streamlit.
+
+**AI-use statement:** AI assistance (Claude) was used for guidance and code generation. All design choices, results and
+interpretations were reviewed by the author.
 
 ## Author
 Shinthurie Markandakuganathan: CM3720 Machine Learning
