@@ -1,0 +1,40 @@
+{
+  "horizon": 1,
+  "naive_cv_mae": 0.047261591037179695,
+  "lightgbm": {
+    "params": {
+      "learning_rate": 0.023688639503640783,
+      "num_leaves": 61,
+      "min_child_samples": 225,
+      "subsample": 0.8394633936788146,
+      "colsample_bytree": 0.5780093202212182,
+      "reg_lambda": 3.119890406724053
+    },
+    "cv_mae": 0.04559477681631472,
+    "fold_maes": [
+      0.04556529012763593,
+      0.04198783409005214,
+      0.049231206231256104
+    ],
+    "best_iter": 1167,
+    "n_trials": 8,
+    "n_estimators_final": 1283
+  },
+  "catboost": {
+    "params": {
+      "depth": 7,
+      "learning_rate": 0.08329844231669226,
+      "l2_leaf_reg": 1.0636066512540283,
+      "random_strength": 1.9398197043239886
+    },
+    "cv_mae": 0.04602340531033261,
+    "fold_maes": [
+      0.045821403968927484,
+      0.04243119238199488,
+      0.04981761958007546
+    ],
+    "best_iter": 174,
+    "n_trials": 3,
+    "iterations_final": 191
+  }
+}
