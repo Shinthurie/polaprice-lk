@@ -140,25 +140,50 @@ better than the naive "price stays the same" forecast.**
 - SHAP: mean reversion (price vs its 1-year average) is the strongest driver; heavy rain in Nuwara Eliya/Welimada pushes
   up-country vegetable prices up; calm seas push fish prices up.
 
-**Longer horizons for the app (8, 12, 16 weeks).** DCS publishes with a delay (on 6 Dec 2026 the latest week was
-W4 September 2026), so the app also forecasts 8, 12 and 16 weeks ahead to reach today and the following month.
-These models reuse the tuned h = 4 hyperparameters (`src/train_long.py`), use **purged** splits (no training target
-falls in the validation or test period) and are tested on the same 2025–26 hold-out:
+**Weekly forecasts up to January 2027 (8 to 16 weeks).** DCS publishes with a delay (on 6 Dec 2026 the latest week
+was W4 September 2026), so the app also has one model for each horizon from 8 to 16 weeks. They cover every week from
+the end of November 2026 to the end of January 2027. These models reuse the tuned h = 4 hyperparameters
+(`src/train_long.py`), use **purged** splits (no training target falls in the validation or test period) and are
+tested on the same 2025–26 hold-out:
 
-| Horizon | MAE naive (Rs.) | MAE ensemble (Rs.) | MASE | MASE volatile | MASE stable | Direction acc. (naive) | 80% interval coverage |
-|---|---|---|---|---|---|---|---|
-| 8 weeks | 90.0 | 76.3 | **0.848** | 0.772 | 1.068 | 0.617 (0.471) | 77.3% |
-| 12 weeks | 106.4 | 88.8 | **0.835** | 0.738 | 1.085 | 0.565 (0.408) | 75.9% |
-| 16 weeks | 117.9 | 95.6 | **0.811** | 0.709 | 1.041 | 0.529 (0.376) | 74.4% |
+| Horizon | MAE naive (Rs.) | MAE seasonal naive | MAE ensemble | MASE | MASE volatile | MASE stable | Direction acc. (naive) | 80% coverage |
+|---|---|---|---|---|---|---|---|---|
+| 8 weeks | 90.0 | 135.5 | 76.3 | **0.848** | 0.772 | 1.068 | 0.617 (0.471) | 77.3% |
+| 9 weeks | 95.2 | 142.7 | 80.3 | **0.844** | 0.767 | 1.062 | 0.603 (0.451) | 75.5% |
+| 10 weeks | 99.0 | 148.1 | 83.8 | **0.846** | 0.757 | 1.092 | 0.580 (0.438) | 75.1% |
+| 11 weeks | 102.4 | 153.5 | 85.4 | **0.834** | 0.746 | 1.068 | 0.577 (0.430) | 77.1% |
+| 12 weeks | 106.4 | 156.5 | 88.8 | **0.835** | 0.738 | 1.085 | 0.565 (0.408) | 75.9% |
+| 13 weeks | 110.2 | 160.4 | 90.4 | **0.821** | 0.722 | 1.071 | 0.556 (0.396) | 75.4% |
+| 14 weeks | 112.9 | 162.7 | 93.7 | **0.830** | 0.725 | 1.087 | 0.527 (0.390) | 74.1% |
+| 15 weeks | 115.7 | 166.1 | 95.2 | **0.823** | 0.714 | 1.080 | 0.531 (0.380) | 73.8% |
+| 16 weeks | 117.9 | 168.3 | 95.6 | **0.811** | 0.709 | 1.041 | 0.529 (0.376) | 74.4% |
 
 The gain over "no change" grows with the horizon, again driven by volatile items. The intervals are slightly too
 narrow at long horizons (calibrated on 2024, a calmer year).
+
+**Live check against real market prices (week of 1 December 2026).** The Central Bank's Daily Price Report gives
+retail prices in Colombo (Pettah and Narahenpita) up to 4 December 2026. For the 32 items that match a DCS item,
+`src/live_check.py` compares the real change from DCS week W4 September (22–30 Sep) to this week with the 9-week
+forecast for this week. Because the two sources survey different markets, it compares changes, not price levels.
+
+| Measure | Model | "No change" |
+|---|---|---|
+| Direction (Rise / Stable / Fall) correct | **53%** | 38% |
+| Mean absolute error of the change (log) | 0.180 | **0.166** |
+| Real change inside the 80% range | 72% | – |
+
+The model forecast the falls in fish and fruit prices and the flat rice prices correctly. But a few prices jumped
+sharply between October and December, which past data could not foresee: carrot +133%, dried chilli +112%, red onion
++60%, cabbage +47%, green chilli +35% and eggs +26%. These jumps made the model's average error 9% larger than
+"no change" for this one week. This is an honest out-of-sample check on genuinely new data; with one week and 32 items
+it is small, but it shows the main weakness: sudden supply shocks. The app shows this check next to the forecast for
+each of the 32 items. Item-level results: `reports/tables/live_check_2026-12-W1.csv`.
 
 Full tables and plots: `reports/tables/`, `reports/figures/`, notebooks 02 and 03, and `reports/report.md`.
 
 ## 5. The app
 A Streamlit app with four pages, designed for everyday shoppers, vendors and farmers (no jargon, no clutter):
-1. **Price forecast:** search for an item and pick a date (e.g. "End of December 2026" or "End of January 2027"). A plain-language answer card says
+1. **Price forecast:** search for an item and pick a week on the slider, from this week to the end of next month. A plain-language answer card says
    whether the price is likely to rise, fall or stay the same, the expected price, and an 80% likely range. Below it are
    the top three reasons (from SHAP) and a two-year price chart with the forecast. You can also enter the price you
    see at your market today.
@@ -225,10 +250,12 @@ python src/build_dataset.py            # raw → processed (optional: python src
 python src/baselines.py --horizon 4    # baseline scores (also --horizon 1)
 python src/train.py --horizon 4 --lgbm-trials 20 --cat-trials 6   # Optuna tuning + fits (also --horizon 1); ~35 min
 python src/ensemble.py --horizon 4     # ensemble + conformal intervals (also --horizon 1)
-python src/train_long.py               # 8/12/16-week models for the app (reuses h=4 parameters); ~10 min
+python src/train_long.py               # 8 to 16-week models for the app (reuses h=4 parameters); ~25 min
 python src/evaluate.py                 # comparison tables and figures
 python src/explain.py                  # SHAP figures
 python src/export_app_data.py          # deployment models + app data
+python src/live_check.py --pdf-dir <CBSL PDFs> --base 2026-09-22 2026-09-30 --week 2026-12-01 2026-12-07
+                                       # optional: check this week's forecast against CBSL market prices
 pytest -q                              # tests
 streamlit run app/app.py               # run the app locally
 ```

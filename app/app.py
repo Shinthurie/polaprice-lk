@@ -126,10 +126,12 @@ def get_data():
     items["unit_words"] = items["unit"].str.lower().map(UNIT_WORDS).fillna("")
     items["label"] = items["name"] + "  ·  " + items["category"]
     items = items.sort_values("name").reset_index(drop=True)
-    return latest, hist, outlook, meta, metrics, items
+    lpath = d / "live_check.csv"
+    live = pd.read_csv(lpath) if lpath.exists() else pd.DataFrame()
+    return latest, hist, outlook, meta, metrics, items, live
 
 
-latest, hist, outlook, meta, metrics, items = get_data()
+latest, hist, outlook, meta, metrics, items, live = get_data()
 ITEM_BY_CODE = items.set_index("product_code")
 
 
@@ -168,20 +170,38 @@ LATEST_MONTH = calendar.month_name[week_parts(meta["latest_week_label"])[1]]
 APP_H = sorted(int(k) for k in meta["target_weeks"])
 TODAY = date.today()
 TODAY_WI = dcs_week(TODAY)
-# offer the forecast dates that are still ahead of today (all of them if the data is very old)
+# offer the weeks from this week onwards (all of them if the data is very old)
 FUTURE_H = [h for h in APP_H if LATEST_WI + h >= TODAY_WI] or APP_H
+THIS_WEEK_H = next((h for h in FUTURE_H if LATEST_WI + h == TODAY_WI), None)
+
+
+def week_span(h):
+    """(first day, last day, month, year) of the DCS week that horizon h ends in."""
+    y, m, w = week_parts(meta["target_weeks"][str(h)])
+    first = [1, 8, 15, 22][w - 1]
+    last = [7, 14, 21, calendar.monthrange(y, m)[1]][w - 1]
+    return first, last, m, y
 
 
 def target_words(h, short=False):
-    y, m, w = week_parts(meta["target_weeks"][str(h)])
-    if w == 4:
-        return f"End of {calendar.month_name[m][:3]} {y}" if short else f"end of {calendar.month_name[m]} {y}"
-    return week_words(meta["target_weeks"][str(h)])
+    first, last, m, y = week_span(h)
+    if short:
+        return f"{first}–{last} {calendar.month_name[m][:3]}"
+    return f"week of {first}–{last} {calendar.month_name[m]} {y}"
 
 
 def target_option(h):
-    t = target_words(h)
-    return t[0].upper() + t[1:]
+    first, last, m, y = week_span(h)
+    lab = f"{first}–{last} {calendar.month_name[m][:3]}" + (f" {y}" if y != TODAY.year else "")
+    return lab + (" (this week)" if h == THIS_WEEK_H else "")
+
+
+def week_picker(key):
+    default = THIS_WEEK_H if THIS_WEEK_H is not None else FUTURE_H[0]
+    return st.select_slider("Forecast for the week of", options=FUTURE_H, value=default, key=key,
+                            format_func=target_option,
+                            help="Each step is one week. DCS splits every month into four weeks; "
+                                 "the last one runs from the 22nd to the end of the month.")
 
 
 def model_horizon_from_today(h):
@@ -200,20 +220,20 @@ def row_for(code, h):
 st.markdown(f"""
 <div class="brand"><span class="brand-name">PolaPrice LK</span>
 <span class="brand-tag">Where food prices in Colombo markets are heading, and why</span></div>
+<span class="fresh">Today: {TODAY.day} {calendar.month_name[TODAY.month]} {TODAY.year}</span>&nbsp;
 <span class="fresh">Latest official prices: {LATEST_WORDS}</span>
 <p class="note" style="margin-top:-8px">The Department of Census and Statistics publishes weekly prices with a delay,
-so the model looks up to 16 weeks ahead of the latest official week. That covers today and the month after.</p>
+so the model forecasts from the latest official week up to 16 weeks ahead. Pick any week from now to the end of next
+month.</p>
 """, unsafe_allow_html=True)
 
 
 def item_controls(key_prefix):
-    c1, c2 = st.columns([1.6, 1.4])
     labels = items["label"].tolist()
     default = next((i for i, n in enumerate(items["name"]) if n == "Carrot"), 0)
-    label = c1.selectbox("Food item", labels, index=default, key=f"{key_prefix}_item",
+    label = st.selectbox("Food item", labels, index=default, key=f"{key_prefix}_item",
                          help="Start typing to search, for example 'tomato' or 'coconut'")
-    h = c2.segmented_control("Price by", options=FUTURE_H, default=FUTURE_H[0], key=f"{key_prefix}_h",
-                             format_func=target_option) or FUTURE_H[0]
+    h = week_picker(f"{key_prefix}_h")
     code = items.loc[items["label"] == label, "product_code"].iloc[0]
     return code, h
 
@@ -229,7 +249,7 @@ def answer_card(code, fc, h, note="", own_price=False):
 <div class="answer" style="--c:{c}">
   <div class="item">{escape(it["name"])} · {escape(it["unit_words"])}</div>
   <div class="headline">The price is <span>{DIR_WORDS[fc.direction]}</span></div>
-  <div class="detail">Expected around <b>{rs(fc.forecast_price)}</b> by the {target_words(h)}
+  <div class="detail">Expected around <b>{rs(fc.forecast_price)}</b> in the {target_words(h)}
   ({pct(fc.change_pct)} from {rs(fc.base_price)}, {base_words}).<br>
   Most likely between <b>{rs(fc.low_price)}</b> and <b>{rs(fc.high_price)}</b>.{note}</div>
   <div class="tiles">
@@ -268,14 +288,31 @@ def factor_chart(contrib, n=10):
 
 def forecast_path(code):
     """Forecasts for every horizon from the latest official price, for the chart."""
-    rows = []
-    for h in APP_H:
-        r = row_for(code, h)
-        if not r.empty:
-            f = forecast(get_artifacts(h), r).iloc[0]
-            rows.append({"h": h, "date": pd.Timestamp(week_date(meta["target_weeks"][str(h)])),
-                         "price": f.forecast_price, "low": f.low_price, "high": f.high_price})
-    return pd.DataFrame(rows)
+    o = outlook[outlook["product_code"].astype(str) == code].sort_values("horizon")
+    return pd.DataFrame({"h": o["horizon"].astype(int).to_numpy(),
+                         "date": [pd.Timestamp(week_date(meta["target_weeks"][str(int(h))])) for h in o["horizon"]],
+                         "price": o["forecast_price"].to_numpy(), "low": o["low_price"].to_numpy(),
+                         "high": o["high_price"].to_numpy()})
+
+
+def live_card(code):
+    """Real retail prices this week (CBSL Daily Price Report) next to the model's forecast for the same week."""
+    if live.empty or code not in set(live["product_code"]):
+        return
+    r = live[live["product_code"] == code].iloc[0]
+    d0, d1 = date.fromisoformat(r["week_first"]), date.fromisoformat(r["week_last_report"])
+    markets = " and ".join(f"{m} {rs(r[f'week_{m}'])}" for m in ("Pettah", "Narahenpita")
+                           if pd.notna(r.get(f"week_{m}")))
+    hit = r["forecast_dir"] == r["actual_dir"]
+    verdict = ("The model got the direction right." if hit else
+               "The model missed this move: real prices often jump suddenly after bad weather or supply problems, "
+               "which past data can't foresee.")
+    st.markdown(f"""<div class="reason" style="--c:{NAVY}; margin-top:12px">
+<div class="eff">Reality check: market prices this week ({d0.day}–{d1.day} {calendar.month_name[d1.month]}, Central Bank daily price report)</div>
+<div class="txt">Retail {markets}. Since late September these prices changed by <b>{pct(r['actual_pct'])}</b>;
+the model expected <b>{pct(r['forecast_pct'])}</b> for this week. {verdict}</div>
+<div class="note">The Central Bank surveys different markets from DCS, so compare the changes, not the price levels.
+To start the forecast from today's price, enter it above.</div></div>""", unsafe_allow_html=True)
 
 
 def history_chart(code, h, own=None):
@@ -352,6 +389,7 @@ with tab_fc:
 
         fc = forecast(art, X).iloc[0]
         answer_card(code, fc, h, note, own_price=own)
+        live_card(code)
 
         st.markdown("#### Why the model expects this")
         contrib, why, _ = explain(art, X)
@@ -404,7 +442,7 @@ with tab_wi:
             col.markdown(f"""<div class="answer" style="--c:{c}">
 <div class="item">{escape(title)}</div>
 <div class="headline">{rs(f.forecast_price)} <span style="font-size:1.05rem">{escape(it_w['unit_words'])}</span></div>
-<div class="detail">{pct(f.change_pct)} by the {target_words(h_w)} &nbsp;<span class="pill" style="--c:{c}">{DIR_SHORT[f.direction]}</span></div>
+<div class="detail">{pct(f.change_pct)} in the {target_words(h_w)} &nbsp;<span class="pill" style="--c:{c}">{DIR_SHORT[f.direction]}</span></div>
 </div>""", unsafe_allow_html=True)
         if abs(diff) >= 0.5:
             st.markdown(f"#### Your changes make the forecast {rs(abs(diff))} {'higher' if diff > 0 else 'lower'}")
@@ -415,8 +453,7 @@ with tab_wi:
 
 # ---------------------------- Market outlook --------------------------------
 with tab_out:
-    h_o = st.segmented_control("Price by", options=FUTURE_H, default=FUTURE_H[0], key="out_h",
-                               format_func=target_option) or FUTURE_H[0]
+    h_o = week_picker("out_h")
     o = outlook[outlook["horizon"] == h_o].copy()
     o["product_code"] = o["product_code"].astype(str)
     o["category"] = o["category"].astype(str)
@@ -428,7 +465,7 @@ with tab_out:
 <div class="tile"><div class="k">Stable (within ±5%)</div><div class="v">{n_st} items</div></div>
 <div class="tile"><div class="k">Likely to fall</div><div class="v" style="color:{DOWN}">{n_dn} items</div></div>
 </div>
-<p class="note">Expected prices by the {target_words(h_o)}, compared with the latest official prices ({LATEST_WORDS}).</p>""",
+<p class="note">Expected prices in the {target_words(h_o)}, compared with the latest official prices ({LATEST_WORDS}).</p>""",
                 unsafe_allow_html=True)
 
     def top_list(df, title, color):
@@ -508,6 +545,31 @@ in 2025–26: it contained the real price about 3 times out of 4.
         st.markdown("\n".join(f"- [{n}]({u})" for n, u in links if u))
         st.markdown(f"<p class='note'>Built by Shinthurie Markandakuganathan for CM3720 Machine Learning. "
                     f"Data up to the {LATEST_WORDS}.</p>", unsafe_allow_html=True)
+
+    if not live.empty:
+        n = len(live)
+        hit = (live["forecast_dir"] == live["actual_dir"]).mean()
+        naive_hit = (live["actual_dir"] == "Stable").mean()
+        lc = np.log1p(live["actual_pct"] / 100)
+        err = np.mean(np.abs(np.log1p(live["forecast_pct"] / 100) - lc)) / np.mean(np.abs(lc))
+        d0 = date.fromisoformat(live["week_first"].iloc[0])
+        st.markdown(f"""### Checked against this week's market prices
+For {n} items, the Central Bank's daily price report gives real retail prices in Colombo (Pettah and Narahenpita)
+for the week of {d0.day} {calendar.month_name[d0.month]} {d0.year}. Comparing the change since late September with
+the model's forecast for this week: the model got the **direction right for {hit:.0%} of items** (assuming "no
+change" would get {naive_hit:.0%}), and **{live['in_range'].mean():.0%}** of the real changes fell inside its likely
+range. Its average error was {abs(err - 1):.0%} {'larger' if err > 1 else 'smaller'} than "no change", mainly because
+of sudden jumps it couldn't foresee (carrot, cabbage, red onion, dried chilli, eggs). Falls in fish and fruit prices
+and stable rice prices were forecast correctly.""")
+        with st.expander("See the item-by-item check"):
+            show = live.merge(items[["product_code", "name"]], on="product_code", how="left")
+            st.dataframe(show[["name", "category", "actual_pct", "forecast_pct", "actual_dir", "forecast_dir",
+                               "in_range"]].sort_values("category"), hide_index=True, width="stretch",
+                         column_config={"name": "Item", "category": "Category",
+                                        "actual_pct": st.column_config.NumberColumn("Real change", format="%+.1f%%"),
+                                        "forecast_pct": st.column_config.NumberColumn("Forecast", format="%+.1f%%"),
+                                        "actual_dir": "Real", "forecast_dir": "Forecast direction",
+                                        "in_range": st.column_config.CheckboxColumn("Inside range")})
 
     if metrics:
         with st.expander("Detailed test results"):
