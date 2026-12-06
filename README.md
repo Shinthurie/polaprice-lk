@@ -8,7 +8,7 @@
 | | Link |
 |---|---|
 | Source code | https://github.com/Shinthurie/polaprice-lk |
-| Dataset (Kaggle) | _to be added after publishing_ |
+| Dataset (Kaggle) | https://www.kaggle.com/datasets/shinthurie/ri-lanka-food-prices-and-drivers-2017-2026 |
 | Live app (Streamlit) | https://polaprice-lk-2nymzxtbbxjyp3qrcaxgjc.streamlit.app/ |
 
 ---

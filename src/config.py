@@ -123,6 +123,6 @@ SHOWCASE_ITEMS = [
 ]
 
 # Links (filled in once published)
-KAGGLE_DATASET_URL = ""           # set after the dataset is published on Kaggle
+KAGGLE_DATASET_URL = "https://www.kaggle.com/datasets/shinthurie/ri-lanka-food-prices-and-drivers-2017-2026"
 GITHUB_URL = "https://github.com/Shinthurie/polaprice-lk"
 APP_URL = "https://polaprice-lk-2nymzxtbbxjyp3qrcaxgjc.streamlit.app/"
