@@ -58,7 +58,7 @@ CONFORMAL_YEAR = 2024             # residuals used for split-conformal intervals
 INTERVAL_COVERAGE = 0.80
 
 # --------------------------------------------------------------------------
-# Item -> producing / fishing region weather mapping (CLAUDE.md section 3.3)
+# Item -> producing / fishing region weather mapping (see report, section 3)
 # --------------------------------------------------------------------------
 REGION_GROUPS = {
     "upcountry":  ["nuwara_eliya", "badulla"],

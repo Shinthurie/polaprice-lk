@@ -109,7 +109,7 @@ def cv_cat(dev, params, return_oof=False):
 
 
 # --------------------------------------------------------------------------
-# Optuna search spaces (CLAUDE.md section 4.5)
+# Optuna search spaces (see report, section 5)
 # --------------------------------------------------------------------------
 def lgbm_space(trial):
     return {

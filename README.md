@@ -213,8 +213,7 @@ polaprice-lk/
 ├── reports/
 │   ├── figures/                  # all figures used in the report and slides
 │   ├── tables/                   # evaluation tables
-│   ├── report.md                 # project report
-│   └── slides_outline.md         # 5-minute presentation outline
+│   └── report.md                 # project report
 ├── src/
 │   ├── config.py                 # paths, horizons, thresholds, CV folds, item→region map, seed
 │   ├── collect_data.py           # downloads the raw sources
