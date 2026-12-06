@@ -2,7 +2,7 @@
 
 > **CM3720 Machine Learning: Continuous Assessment** · Shinthurie Markandakuganathan
 >
-> Forecasts the retail price of 106 food items in Colombo markets **1 week and 4 weeks ahead**, gives a likely
+> Forecasts the retail price of 106 food items in Colombo markets **1 to 16 weeks ahead**, gives a likely
 > price range, and **explains every forecast with SHAP** in plain language. *Pola* means "market" in Sinhala.
 
 | | Link |
@@ -140,11 +140,25 @@ better than the naive "price stays the same" forecast.**
 - SHAP: mean reversion (price vs its 1-year average) is the strongest driver; heavy rain in Nuwara Eliya/Welimada pushes
   up-country vegetable prices up; calm seas push fish prices up.
 
+**Longer horizons for the app (8, 12, 16 weeks).** DCS publishes with a delay (on 6 Dec 2026 the latest week was
+W4 September 2026), so the app also forecasts 8, 12 and 16 weeks ahead to reach today and the following month.
+These models reuse the tuned h = 4 hyperparameters (`src/train_long.py`), use **purged** splits (no training target
+falls in the validation or test period) and are tested on the same 2025–26 hold-out:
+
+| Horizon | MAE naive (Rs.) | MAE ensemble (Rs.) | MASE | MASE volatile | MASE stable | Direction acc. (naive) | 80% interval coverage |
+|---|---|---|---|---|---|---|---|
+| 8 weeks | 90.0 | 76.3 | **0.848** | 0.772 | 1.068 | 0.617 (0.471) | 77.3% |
+| 12 weeks | 106.4 | 88.8 | **0.835** | 0.738 | 1.085 | 0.565 (0.408) | 75.9% |
+| 16 weeks | 117.9 | 95.6 | **0.811** | 0.709 | 1.041 | 0.529 (0.376) | 74.4% |
+
+The gain over "no change" grows with the horizon, again driven by volatile items. The intervals are slightly too
+narrow at long horizons (calibrated on 2024, a calmer year).
+
 Full tables and plots: `reports/tables/`, `reports/figures/`, notebooks 02 and 03, and `reports/report.md`.
 
 ## 5. The app
 A Streamlit app with four pages, designed for everyday shoppers, vendors and farmers (no jargon, no clutter):
-1. **Price forecast:** search for an item and pick "Next week" or "In 4 weeks". A plain-language answer card says
+1. **Price forecast:** search for an item and pick a date (e.g. "End of December 2026" or "End of January 2027"). A plain-language answer card says
    whether the price is likely to rise, fall or stay the same, the expected price, and an 80% likely range. Below it are
    the top three reasons (from SHAP) and a two-year price chart with the forecast. You can also enter the price you
    see at your market today.
@@ -211,6 +225,7 @@ python src/build_dataset.py            # raw → processed (optional: python src
 python src/baselines.py --horizon 4    # baseline scores (also --horizon 1)
 python src/train.py --horizon 4 --lgbm-trials 20 --cat-trials 6   # Optuna tuning + fits (also --horizon 1); ~35 min
 python src/ensemble.py --horizon 4     # ensemble + conformal intervals (also --horizon 1)
+python src/train_long.py               # 8/12/16-week models for the app (reuses h=4 parameters); ~10 min
 python src/evaluate.py                 # comparison tables and figures
 python src/explain.py                  # SHAP figures
 python src/export_app_data.py          # deployment models + app data
