@@ -106,7 +106,8 @@ matters for carrots but not for sugar; the exchange rate matters for imported go
 Boosted trees are state of the art for this kind of data, fast to retrain weekly, and work exactly with TreeSHAP.
 **No deep learning or neural networks** are used (module rule; the data is also small and tabular).
 
-**Tuning:** Optuna (TPE sampler, seed 42) minimising the mean rolling-CV MAE of log returns, with early stopping on each fold.
+**Tuning:** Optuna (TPE sampler, seed 42) minimising the mean rolling-CV MAE of log returns, with early stopping on each fold
+(h = 4: 20 LightGBM + 6 CatBoost trials; h = 1: 8 + 3 trials, time-boxed).
 
 **Prediction intervals:** 80% split-conformal intervals from per-category residual quantiles on the 2024 validation year,
 with empirical coverage reported on the test set.
@@ -115,19 +116,31 @@ with empirical coverage reported on the test set.
 Both base models' SHAP values are computed with exact TreeSHAP. Because the ensemble is a linear combination of the two
 models, its SHAP values are exactly the same weighted combination of theirs (SHAP is additive). The project produces global
 importance, dependence and local waterfall plots, and the app shows a per-forecast chart plus the **top 3 reasons in plain
-English** (e.g. *"Rain in Nuwara Eliya / Welimada over the last 4 weeks was 310 mm — this is pushing the forecast up (+4.2%)."*).
+English** (e.g. *"The price is 31% above its 1-year average — this is pulling the forecast down (−4.6%)."*).
 
 ## 4. Results (hold-out 2025–2026)
-_Filled in after the final evaluation._
+Untouched test period 2025-01 → 2026-09: 8,466 forecasts at h = 4 and 8,784 at h = 1, for 106 items. **MASE < 1 means
+better than the naive "price stays the same" forecast.**
 
-Baselines so far (MASE < 1 means better than "no change"):
+| Model | MAE h=4 (Rs.) | MASE h=4 | Direction acc. h=4 | MASE h=1 |
+|---|---|---|---|---|
+| Naive (no change) | 62.8 | 1.000 | 0.577 | 1.000 |
+| Seasonal naive | 101.0 | 1.608 | 0.518 | 1.752 |
+| Ridge regression | 67.8 | 1.080 | 0.569 | 1.036 |
+| Decision tree | 63.8 | 1.015 | 0.599 | 1.020 |
+| LightGBM (tuned) | 57.0 | 0.907 | 0.661 | 0.952 |
+| CatBoost (tuned) | 57.5 | 0.915 | 0.653 | 0.974 |
+| **Ensemble (final)** | **56.5** | **0.900** | **0.662** | **0.952** |
 
-| Model | MASE h=1 | MASE h=4 | Direction accuracy h=4 |
-|---|---|---|---|
-| Naive (no change) | 1.000 | 1.000 | 0.577 |
-| Seasonal naive | 1.752 | 1.608 | 0.518 |
-| Ridge | 1.036 | 1.080 | 0.569 |
-| Decision tree | 1.020 | 1.015 | 0.599 |
+- The ensemble cuts the 4-week error of "no change" by **10%**, and by **14% for volatile items** (vegetables, onions, fish:
+  MASE 0.857, direction accuracy 0.338 → 0.513).
+- For stable packaged goods (rice, sugar, milk powder, bakery) "no change" stays best (MASE 1.03 at h = 4): their prices
+  move in rare administered steps.
+- The 80% conformal intervals cover 81.5% of outcomes at h = 4 and 86.4% at h = 1.
+- SHAP: mean reversion (price vs its 1-year average) is the strongest driver; heavy rain in Nuwara Eliya/Welimada pushes
+  up-country vegetable prices up; calm seas push fish prices up.
+
+Full tables and plots: `reports/tables/`, `reports/figures/`, notebooks 02 and 03, and `reports/report.md`.
 
 ## 5. The app
 A Streamlit app with four pages:
@@ -157,7 +170,9 @@ polaprice-lk/
 │   └── 03_shap_explainability.ipynb
 ├── reports/
 │   ├── figures/                  # all figures used in the report and slides
-│   └── tables/                   # evaluation tables
+│   ├── tables/                   # evaluation tables
+│   ├── report.md                 # project report
+│   └── slides_outline.md         # 5-minute presentation outline
 ├── src/
 │   ├── config.py                 # paths, horizons, thresholds, CV folds, item→region map, seed
 │   ├── collect_data.py           # downloads the raw sources
@@ -173,9 +188,11 @@ polaprice-lk/
 │   └── export_app_data.py        # final refit + app data export
 ├── tests/
 │   ├── test_build_dataset.py
-│   └── test_no_leakage.py
+│   ├── test_no_leakage.py
+│   └── test_predict_helpers.py
 ├── requirements.txt              # pinned runtime dependencies
-└── requirements-dev.txt          # + Jupyter tools for the notebooks
+├── requirements-dev.txt          # + Jupyter tools for the notebooks
+└── packages.txt                  # system package for LightGBM on Streamlit Cloud
 ```
 
 ## 7. Setup and running
@@ -189,7 +206,7 @@ pip install -r requirements.txt        # or requirements-dev.txt for the noteboo
 
 python src/build_dataset.py            # raw → processed (optional: python src/collect_data.py re-downloads)
 python src/baselines.py --horizon 4    # baseline scores (also --horizon 1)
-python src/train.py --horizon 4        # Optuna tuning + fits (also --horizon 1); about 45 min per horizon
+python src/train.py --horizon 4 --lgbm-trials 20 --cat-trials 6   # Optuna tuning + fits (also --horizon 1); ~35 min
 python src/ensemble.py --horizon 4     # ensemble + conformal intervals (also --horizon 1)
 python src/evaluate.py                 # comparison tables and figures
 python src/explain.py                  # SHAP figures
