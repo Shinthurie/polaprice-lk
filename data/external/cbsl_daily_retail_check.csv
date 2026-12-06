@@ -1,0 +1,758 @@
+item,market,price,date,period
+Beans,Pettah,550.0,2026-09-22,base
+Beans,Narahenpita,700.0,2026-09-22,base
+Carrot,Pettah,250.0,2026-09-22,base
+Carrot,Narahenpita,360.0,2026-09-22,base
+Cabbage,Pettah,300.0,2026-09-22,base
+Cabbage,Narahenpita,360.0,2026-09-22,base
+Tomato,Pettah,400.0,2026-09-22,base
+Tomato,Narahenpita,480.0,2026-09-22,base
+Brinjal,Pettah,350.0,2026-09-22,base
+Brinjal,Narahenpita,480.0,2026-09-22,base
+Pumpkin,Pettah,230.0,2026-09-22,base
+Pumpkin,Narahenpita,240.0,2026-09-22,base
+Snake gourd,Pettah,300.0,2026-09-22,base
+Snake gourd,Narahenpita,400.0,2026-09-22,base
+Green Chilli,Pettah,400.0,2026-09-22,base
+Green Chilli,Narahenpita,600.0,2026-09-22,base
+Lime,Pettah,1000.0,2026-09-22,base
+Lime,Narahenpita,1200.0,2026-09-22,base
+Red Onion (Local),Pettah,425.0,2026-09-22,base
+Red Onion (Local),Narahenpita,700.0,2026-09-22,base
+Red Onion (lmp),Pettah,450.0,2026-09-22,base
+Big Onion (Local),Pettah,305.0,2026-09-22,base
+Big Onion (Local),Narahenpita,340.0,2026-09-22,base
+Big Onion (Imp),Pettah,290.0,2026-09-22,base
+Potato (Local),Pettah,393.0,2026-09-22,base
+Potato (Local),Narahenpita,540.0,2026-09-22,base
+Potato (Imp),Pettah,218.0,2026-09-22,base
+Potato (Imp),Narahenpita,240.0,2026-09-22,base
+Dried Chilli (Imp),Pettah,1160.0,2026-09-22,base
+Dried Chilli (Imp),Narahenpita,1240.0,2026-09-22,base
+Coconut (Avg.),Pettah,160.0,2026-09-22,base
+Coconut (Avg.),Narahenpita,200.0,2026-09-22,base
+Coconut oil,Pettah,861.0,2026-09-22,base
+Coconut oil,Narahenpita,852.0,2026-09-22,base
+Red Dhal,Pettah,253.0,2026-09-22,base
+Red Dhal,Narahenpita,280.0,2026-09-22,base
+Sugar (White),Pettah,238.0,2026-09-22,base
+Sugar (White),Narahenpita,250.0,2026-09-22,base
+Egg (White),Pettah,34.0,2026-09-22,base
+Egg (White),Narahenpita,36.0,2026-09-22,base
+Katta (Imp),Pettah,2533.0,2026-09-22,base
+Sprat (Imp),Pettah,1450.0,2026-09-22,base
+Sprat (Imp),Narahenpita,1600.0,2026-09-22,base
+Banana (Sour),Pettah,200.0,2026-09-22,base
+Banana (Sour),Narahenpita,380.0,2026-09-22,base
+Papaw,Pettah,250.0,2026-09-22,base
+Papaw,Narahenpita,300.0,2026-09-22,base
+Pineapple,Pettah,325.0,2026-09-22,base
+Pineapple,Narahenpita,450.0,2026-09-22,base
+Apple (Imp),Pettah,200.0,2026-09-22,base
+Apple (Imp),Narahenpita,300.0,2026-09-22,base
+Orange (Imp),Pettah,225.0,2026-09-22,base
+Orange (Imp),Narahenpita,260.0,2026-09-22,base
+Samba,Pettah,240.0,2026-09-22,base
+Samba,Narahenpita,240.0,2026-09-22,base
+Nadu,Pettah,218.0,2026-09-22,base
+Nadu,Narahenpita,230.0,2026-09-22,base
+Kekulu (White),Pettah,194.0,2026-09-22,base
+Kekulu (White),Narahenpita,220.0,2026-09-22,base
+Kekulu (Red),Pettah,190.0,2026-09-22,base
+Kekulu (Red),Narahenpita,190.0,2026-09-22,base
+Ponni Samba (Imp),Pettah,235.0,2026-09-22,base
+Ponni Samba (Imp),Narahenpita,240.0,2026-09-22,base
+Kelawalla,Narahenpita,3080.0,2026-09-22,base
+Thalapath,Narahenpita,3040.0,2026-09-22,base
+Balaya,Narahenpita,1160.0,2026-09-22,base
+Paraw,Narahenpita,1800.0,2026-09-22,base
+Salaya,Narahenpita,560.0,2026-09-22,base
+Linna,Narahenpita,1180.0,2026-09-22,base
+Beans,Pettah,500.0,2026-09-23,base
+Beans,Narahenpita,700.0,2026-09-23,base
+Carrot,Pettah,200.0,2026-09-23,base
+Carrot,Narahenpita,360.0,2026-09-23,base
+Cabbage,Pettah,250.0,2026-09-23,base
+Cabbage,Narahenpita,360.0,2026-09-23,base
+Tomato,Pettah,400.0,2026-09-23,base
+Tomato,Narahenpita,480.0,2026-09-23,base
+Brinjal,Pettah,350.0,2026-09-23,base
+Brinjal,Narahenpita,480.0,2026-09-23,base
+Pumpkin,Pettah,250.0,2026-09-23,base
+Pumpkin,Narahenpita,240.0,2026-09-23,base
+Snake gourd,Pettah,300.0,2026-09-23,base
+Snake gourd,Narahenpita,400.0,2026-09-23,base
+Green Chilli,Pettah,400.0,2026-09-23,base
+Green Chilli,Narahenpita,600.0,2026-09-23,base
+Lime,Pettah,900.0,2026-09-23,base
+Lime,Narahenpita,1200.0,2026-09-23,base
+Red Onion (Local),Pettah,425.0,2026-09-23,base
+Red Onion (Local),Narahenpita,700.0,2026-09-23,base
+Red Onion (lmp),Pettah,450.0,2026-09-23,base
+Big Onion (Local),Pettah,310.0,2026-09-23,base
+Big Onion (Local),Narahenpita,340.0,2026-09-23,base
+Big Onion (Imp),Pettah,293.0,2026-09-23,base
+Potato (Local),Pettah,400.0,2026-09-23,base
+Potato (Local),Narahenpita,240.0,2026-09-23,base
+Potato (Imp),Pettah,215.0,2026-09-23,base
+Potato (Imp),Narahenpita,240.0,2026-09-23,base
+Dried Chilli (Imp),Pettah,1160.0,2026-09-23,base
+Dried Chilli (Imp),Narahenpita,1240.0,2026-09-23,base
+Coconut (Avg.),Pettah,160.0,2026-09-23,base
+Coconut (Avg.),Narahenpita,200.0,2026-09-23,base
+Coconut oil,Pettah,861.0,2026-09-23,base
+Coconut oil,Narahenpita,852.0,2026-09-23,base
+Red Dhal,Pettah,253.0,2026-09-23,base
+Red Dhal,Narahenpita,280.0,2026-09-23,base
+Sugar (White),Pettah,238.0,2026-09-23,base
+Sugar (White),Narahenpita,250.0,2026-09-23,base
+Egg (White),Pettah,34.0,2026-09-23,base
+Egg (White),Narahenpita,36.0,2026-09-23,base
+Katta (Imp),Pettah,2533.0,2026-09-23,base
+Sprat (Imp),Pettah,1413.0,2026-09-23,base
+Sprat (Imp),Narahenpita,1600.0,2026-09-23,base
+Banana (Sour),Pettah,200.0,2026-09-23,base
+Banana (Sour),Narahenpita,380.0,2026-09-23,base
+Papaw,Pettah,250.0,2026-09-23,base
+Papaw,Narahenpita,300.0,2026-09-23,base
+Pineapple,Pettah,325.0,2026-09-23,base
+Pineapple,Narahenpita,450.0,2026-09-23,base
+Apple (Imp),Pettah,200.0,2026-09-23,base
+Apple (Imp),Narahenpita,300.0,2026-09-23,base
+Orange (Imp),Pettah,225.0,2026-09-23,base
+Orange (Imp),Narahenpita,260.0,2026-09-23,base
+Samba,Pettah,240.0,2026-09-23,base
+Samba,Narahenpita,240.0,2026-09-23,base
+Nadu,Pettah,218.0,2026-09-23,base
+Nadu,Narahenpita,230.0,2026-09-23,base
+Kekulu (White),Pettah,194.0,2026-09-23,base
+Kekulu (White),Narahenpita,220.0,2026-09-23,base
+Kekulu (Red),Pettah,190.0,2026-09-23,base
+Kekulu (Red),Narahenpita,190.0,2026-09-23,base
+Ponni Samba (Imp),Pettah,235.0,2026-09-23,base
+Ponni Samba (Imp),Narahenpita,240.0,2026-09-23,base
+Kelawalla,Narahenpita,3080.0,2026-09-23,base
+Thalapath,Narahenpita,3040.0,2026-09-23,base
+Balaya,Narahenpita,1160.0,2026-09-23,base
+Paraw,Narahenpita,1800.0,2026-09-23,base
+Salaya,Narahenpita,560.0,2026-09-23,base
+Hurulla,Narahenpita,1300.0,2026-09-23,base
+Linna,Narahenpita,960.0,2026-09-23,base
+Beans,Pettah,500.0,2026-09-24,base
+Beans,Narahenpita,600.0,2026-09-24,base
+Carrot,Pettah,200.0,2026-09-24,base
+Carrot,Narahenpita,400.0,2026-09-24,base
+Cabbage,Pettah,250.0,2026-09-24,base
+Cabbage,Narahenpita,360.0,2026-09-24,base
+Tomato,Pettah,400.0,2026-09-24,base
+Tomato,Narahenpita,480.0,2026-09-24,base
+Brinjal,Pettah,350.0,2026-09-24,base
+Brinjal,Narahenpita,480.0,2026-09-24,base
+Pumpkin,Pettah,250.0,2026-09-24,base
+Pumpkin,Narahenpita,240.0,2026-09-24,base
+Snake gourd,Pettah,300.0,2026-09-24,base
+Snake gourd,Narahenpita,400.0,2026-09-24,base
+Green Chilli,Pettah,300.0,2026-09-24,base
+Green Chilli,Narahenpita,600.0,2026-09-24,base
+Lime,Pettah,900.0,2026-09-24,base
+Lime,Narahenpita,1400.0,2026-09-24,base
+Red Onion (Local),Pettah,450.0,2026-09-24,base
+Red Onion (Local),Narahenpita,700.0,2026-09-24,base
+Red Onion (lmp),Pettah,450.0,2026-09-24,base
+Big Onion (Local),Pettah,310.0,2026-09-24,base
+Big Onion (Local),Narahenpita,340.0,2026-09-24,base
+Big Onion (Imp),Pettah,293.0,2026-09-24,base
+Potato (Local),Pettah,367.0,2026-09-24,base
+Potato (Local),Narahenpita,540.0,2026-09-24,base
+Potato (Imp),Pettah,213.0,2026-09-24,base
+Potato (Imp),Narahenpita,240.0,2026-09-24,base
+Dried Chilli (Imp),Pettah,1160.0,2026-09-24,base
+Dried Chilli (Imp),Narahenpita,1240.0,2026-09-24,base
+Coconut (Avg.),Pettah,160.0,2026-09-24,base
+Coconut (Avg.),Narahenpita,200.0,2026-09-24,base
+Coconut oil,Pettah,861.0,2026-09-24,base
+Coconut oil,Narahenpita,852.0,2026-09-24,base
+Red Dhal,Pettah,253.0,2026-09-24,base
+Red Dhal,Narahenpita,280.0,2026-09-24,base
+Sugar (White),Pettah,238.0,2026-09-24,base
+Sugar (White),Narahenpita,250.0,2026-09-24,base
+Egg (White),Pettah,34.0,2026-09-24,base
+Egg (White),Narahenpita,36.0,2026-09-24,base
+Katta (Imp),Pettah,2533.0,2026-09-24,base
+Sprat (Imp),Pettah,1413.0,2026-09-24,base
+Sprat (Imp),Narahenpita,1600.0,2026-09-24,base
+Banana (Sour),Pettah,200.0,2026-09-24,base
+Banana (Sour),Narahenpita,380.0,2026-09-24,base
+Papaw,Pettah,250.0,2026-09-24,base
+Papaw,Narahenpita,300.0,2026-09-24,base
+Pineapple,Pettah,325.0,2026-09-24,base
+Pineapple,Narahenpita,450.0,2026-09-24,base
+Apple (Imp),Pettah,200.0,2026-09-24,base
+Apple (Imp),Narahenpita,300.0,2026-09-24,base
+Orange (Imp),Pettah,225.0,2026-09-24,base
+Orange (Imp),Narahenpita,260.0,2026-09-24,base
+Samba,Pettah,240.0,2026-09-24,base
+Samba,Narahenpita,240.0,2026-09-24,base
+Nadu,Pettah,218.0,2026-09-24,base
+Nadu,Narahenpita,230.0,2026-09-24,base
+Kekulu (White),Pettah,194.0,2026-09-24,base
+Kekulu (White),Narahenpita,220.0,2026-09-24,base
+Kekulu (Red),Pettah,190.0,2026-09-24,base
+Kekulu (Red),Narahenpita,190.0,2026-09-24,base
+Ponni Samba (Imp),Pettah,235.0,2026-09-24,base
+Ponni Samba (Imp),Narahenpita,240.0,2026-09-24,base
+Kelawalla,Narahenpita,3080.0,2026-09-24,base
+Thalapath,Narahenpita,2980.0,2026-09-24,base
+Balaya,Narahenpita,1160.0,2026-09-24,base
+Paraw,Narahenpita,1840.0,2026-09-24,base
+Salaya,Narahenpita,560.0,2026-09-24,base
+Hurulla,Narahenpita,1400.0,2026-09-24,base
+Linna,Narahenpita,960.0,2026-09-24,base
+Beans,Pettah,600.0,2026-09-25,base
+Beans,Narahenpita,580.0,2026-09-25,base
+Carrot,Pettah,250.0,2026-09-25,base
+Carrot,Narahenpita,400.0,2026-09-25,base
+Cabbage,Pettah,300.0,2026-09-25,base
+Cabbage,Narahenpita,360.0,2026-09-25,base
+Tomato,Pettah,400.0,2026-09-25,base
+Tomato,Narahenpita,480.0,2026-09-25,base
+Brinjal,Pettah,350.0,2026-09-25,base
+Brinjal,Narahenpita,480.0,2026-09-25,base
+Pumpkin,Pettah,250.0,2026-09-25,base
+Pumpkin,Narahenpita,240.0,2026-09-25,base
+Snake gourd,Pettah,300.0,2026-09-25,base
+Snake gourd,Narahenpita,400.0,2026-09-25,base
+Green Chilli,Pettah,400.0,2026-09-25,base
+Green Chilli,Narahenpita,600.0,2026-09-25,base
+Lime,Pettah,900.0,2026-09-25,base
+Lime,Narahenpita,1400.0,2026-09-25,base
+Red Onion (Local),Pettah,450.0,2026-09-25,base
+Red Onion (Local),Narahenpita,700.0,2026-09-25,base
+Red Onion (lmp),Pettah,450.0,2026-09-25,base
+Big Onion (Local),Pettah,310.0,2026-09-25,base
+Big Onion (Local),Narahenpita,380.0,2026-09-25,base
+Big Onion (Imp),Pettah,293.0,2026-09-25,base
+Potato (Local),Pettah,383.0,2026-09-25,base
+Potato (Local),Narahenpita,560.0,2026-09-25,base
+Potato (Imp),Pettah,215.0,2026-09-25,base
+Potato (Imp),Narahenpita,200.0,2026-09-25,base
+Dried Chilli (Imp),Pettah,1160.0,2026-09-25,base
+Dried Chilli (Imp),Narahenpita,1240.0,2026-09-25,base
+Coconut (Avg.),Pettah,160.0,2026-09-25,base
+Coconut (Avg.),Narahenpita,200.0,2026-09-25,base
+Coconut oil,Pettah,847.0,2026-09-25,base
+Coconut oil,Narahenpita,852.0,2026-09-25,base
+Red Dhal,Pettah,253.0,2026-09-25,base
+Red Dhal,Narahenpita,280.0,2026-09-25,base
+Sugar (White),Pettah,238.0,2026-09-25,base
+Sugar (White),Narahenpita,250.0,2026-09-25,base
+Egg (White),Pettah,33.0,2026-09-25,base
+Egg (White),Narahenpita,36.0,2026-09-25,base
+Katta (Imp),Pettah,2500.0,2026-09-25,base
+Sprat (Imp),Pettah,1433.0,2026-09-25,base
+Sprat (Imp),Narahenpita,1600.0,2026-09-25,base
+Banana (Sour),Pettah,200.0,2026-09-25,base
+Banana (Sour),Narahenpita,380.0,2026-09-25,base
+Papaw,Pettah,250.0,2026-09-25,base
+Papaw,Narahenpita,300.0,2026-09-25,base
+Pineapple,Pettah,325.0,2026-09-25,base
+Pineapple,Narahenpita,450.0,2026-09-25,base
+Apple (Imp),Pettah,200.0,2026-09-25,base
+Apple (Imp),Narahenpita,300.0,2026-09-25,base
+Orange (Imp),Pettah,225.0,2026-09-25,base
+Orange (Imp),Narahenpita,260.0,2026-09-25,base
+Samba,Pettah,240.0,2026-09-25,base
+Samba,Narahenpita,240.0,2026-09-25,base
+Nadu,Pettah,218.0,2026-09-25,base
+Nadu,Narahenpita,230.0,2026-09-25,base
+Kekulu (White),Pettah,191.0,2026-09-25,base
+Kekulu (White),Narahenpita,220.0,2026-09-25,base
+Kekulu (Red),Pettah,190.0,2026-09-25,base
+Kekulu (Red),Narahenpita,190.0,2026-09-25,base
+Ponni Samba (Imp),Pettah,235.0,2026-09-25,base
+Ponni Samba (Imp),Narahenpita,240.0,2026-09-25,base
+Kelawalla,Narahenpita,2980.0,2026-09-25,base
+Thalapath,Narahenpita,3040.0,2026-09-25,base
+Balaya,Narahenpita,1160.0,2026-09-25,base
+Paraw,Narahenpita,1800.0,2026-09-25,base
+Salaya,Narahenpita,660.0,2026-09-25,base
+Hurulla,Narahenpita,1400.0,2026-09-25,base
+Linna,Narahenpita,960.0,2026-09-25,base
+Beans,Pettah,550.0,2026-09-28,base
+Beans,Narahenpita,800.0,2026-09-28,base
+Carrot,Pettah,250.0,2026-09-28,base
+Carrot,Narahenpita,400.0,2026-09-28,base
+Cabbage,Pettah,300.0,2026-09-28,base
+Cabbage,Narahenpita,440.0,2026-09-28,base
+Tomato,Pettah,400.0,2026-09-28,base
+Tomato,Narahenpita,600.0,2026-09-28,base
+Brinjal,Pettah,350.0,2026-09-28,base
+Brinjal,Narahenpita,600.0,2026-09-28,base
+Pumpkin,Pettah,250.0,2026-09-28,base
+Pumpkin,Narahenpita,320.0,2026-09-28,base
+Snake gourd,Pettah,300.0,2026-09-28,base
+Snake gourd,Narahenpita,480.0,2026-09-28,base
+Green Chilli,Pettah,450.0,2026-09-28,base
+Green Chilli,Narahenpita,800.0,2026-09-28,base
+Lime,Pettah,800.0,2026-09-28,base
+Lime,Narahenpita,1600.0,2026-09-28,base
+Red Onion (Local),Pettah,450.0,2026-09-28,base
+Red Onion (Local),Narahenpita,700.0,2026-09-28,base
+Red Onion (lmp),Pettah,450.0,2026-09-28,base
+Big Onion (Local),Pettah,310.0,2026-09-28,base
+Big Onion (Local),Narahenpita,380.0,2026-09-28,base
+Big Onion (Imp),Pettah,300.0,2026-09-28,base
+Potato (Local),Pettah,400.0,2026-09-28,base
+Potato (Local),Narahenpita,560.0,2026-09-28,base
+Potato (Imp),Pettah,223.0,2026-09-28,base
+Potato (Imp),Narahenpita,200.0,2026-09-28,base
+Dried Chilli (Imp),Pettah,1150.0,2026-09-28,base
+Dried Chilli (Imp),Narahenpita,1240.0,2026-09-28,base
+Coconut (Avg.),Pettah,153.0,2026-09-28,base
+Coconut (Avg.),Narahenpita,200.0,2026-09-28,base
+Coconut oil,Pettah,790.0,2026-09-28,base
+Coconut oil,Narahenpita,852.0,2026-09-28,base
+Red Dhal,Pettah,255.0,2026-09-28,base
+Red Dhal,Narahenpita,280.0,2026-09-28,base
+Sugar (White),Pettah,235.0,2026-09-28,base
+Sugar (White),Narahenpita,250.0,2026-09-28,base
+Egg (White),Pettah,33.0,2026-09-28,base
+Egg (White),Narahenpita,36.0,2026-09-28,base
+Katta (Imp),Pettah,2600.0,2026-09-28,base
+Sprat (Imp),Pettah,1475.0,2026-09-28,base
+Sprat (Imp),Narahenpita,1600.0,2026-09-28,base
+Banana (Sour),Pettah,200.0,2026-09-28,base
+Banana (Sour),Narahenpita,380.0,2026-09-28,base
+Papaw,Pettah,250.0,2026-09-28,base
+Papaw,Narahenpita,300.0,2026-09-28,base
+Pineapple,Pettah,325.0,2026-09-28,base
+Pineapple,Narahenpita,450.0,2026-09-28,base
+Apple (Imp),Pettah,200.0,2026-09-28,base
+Apple (Imp),Narahenpita,300.0,2026-09-28,base
+Orange (Imp),Pettah,225.0,2026-09-28,base
+Orange (Imp),Narahenpita,260.0,2026-09-28,base
+Samba,Pettah,240.0,2026-09-28,base
+Samba,Narahenpita,240.0,2026-09-28,base
+Nadu,Pettah,220.0,2026-09-28,base
+Nadu,Narahenpita,230.0,2026-09-28,base
+Kekulu (White),Pettah,193.0,2026-09-28,base
+Kekulu (White),Narahenpita,220.0,2026-09-28,base
+Kekulu (Red),Pettah,190.0,2026-09-28,base
+Kekulu (Red),Narahenpita,190.0,2026-09-28,base
+Ponni Samba (Imp),Pettah,235.0,2026-09-28,base
+Ponni Samba (Imp),Narahenpita,240.0,2026-09-28,base
+Kelawalla,Narahenpita,3220.0,2026-09-28,base
+Thalapath,Narahenpita,3040.0,2026-09-28,base
+Balaya,Narahenpita,1260.0,2026-09-28,base
+Salaya,Narahenpita,740.0,2026-09-28,base
+Linna,Narahenpita,1080.0,2026-09-28,base
+Beans,Pettah,600.0,2026-09-29,base
+Beans,Narahenpita,800.0,2026-09-29,base
+Carrot,Pettah,250.0,2026-09-29,base
+Carrot,Narahenpita,400.0,2026-09-29,base
+Cabbage,Pettah,350.0,2026-09-29,base
+Cabbage,Narahenpita,400.0,2026-09-29,base
+Tomato,Pettah,450.0,2026-09-29,base
+Tomato,Narahenpita,560.0,2026-09-29,base
+Brinjal,Pettah,350.0,2026-09-29,base
+Brinjal,Narahenpita,560.0,2026-09-29,base
+Pumpkin,Pettah,300.0,2026-09-29,base
+Pumpkin,Narahenpita,280.0,2026-09-29,base
+Snake gourd,Pettah,300.0,2026-09-29,base
+Snake gourd,Narahenpita,480.0,2026-09-29,base
+Green Chilli,Pettah,400.0,2026-09-29,base
+Green Chilli,Narahenpita,600.0,2026-09-29,base
+Lime,Pettah,800.0,2026-09-29,base
+Lime,Narahenpita,1600.0,2026-09-29,base
+Red Onion (Local),Pettah,460.0,2026-09-29,base
+Red Onion (Local),Narahenpita,700.0,2026-09-29,base
+Red Onion (lmp),Pettah,450.0,2026-09-29,base
+Big Onion (Local),Pettah,305.0,2026-09-29,base
+Big Onion (Local),Narahenpita,380.0,2026-09-29,base
+Big Onion (Imp),Pettah,297.0,2026-09-29,base
+Potato (Local),Pettah,400.0,2026-09-29,base
+Potato (Local),Narahenpita,560.0,2026-09-29,base
+Potato (Imp),Pettah,215.0,2026-09-29,base
+Potato (Imp),Narahenpita,200.0,2026-09-29,base
+Dried Chilli (Imp),Pettah,1160.0,2026-09-29,base
+Dried Chilli (Imp),Narahenpita,1240.0,2026-09-29,base
+Coconut (Avg.),Pettah,163.0,2026-09-29,base
+Coconut (Avg.),Narahenpita,200.0,2026-09-29,base
+Coconut oil,Pettah,796.0,2026-09-29,base
+Coconut oil,Narahenpita,852.0,2026-09-29,base
+Red Dhal,Pettah,253.0,2026-09-29,base
+Red Dhal,Narahenpita,280.0,2026-09-29,base
+Sugar (White),Pettah,238.0,2026-09-29,base
+Sugar (White),Narahenpita,250.0,2026-09-29,base
+Egg (White),Pettah,33.0,2026-09-29,base
+Egg (White),Narahenpita,36.0,2026-09-29,base
+Katta (Imp),Pettah,2500.0,2026-09-29,base
+Sprat (Imp),Pettah,1413.0,2026-09-29,base
+Sprat (Imp),Narahenpita,1600.0,2026-09-29,base
+Banana (Sour),Pettah,230.0,2026-09-29,base
+Banana (Sour),Narahenpita,350.0,2026-09-29,base
+Papaw,Pettah,250.0,2026-09-29,base
+Papaw,Narahenpita,280.0,2026-09-29,base
+Pineapple,Pettah,375.0,2026-09-29,base
+Pineapple,Narahenpita,450.0,2026-09-29,base
+Apple (Imp),Pettah,200.0,2026-09-29,base
+Apple (Imp),Narahenpita,290.0,2026-09-29,base
+Orange (Imp),Pettah,225.0,2026-09-29,base
+Orange (Imp),Narahenpita,290.0,2026-09-29,base
+Samba,Pettah,240.0,2026-09-29,base
+Samba,Narahenpita,240.0,2026-09-29,base
+Nadu,Pettah,218.0,2026-09-29,base
+Nadu,Narahenpita,230.0,2026-09-29,base
+Kekulu (White),Pettah,194.0,2026-09-29,base
+Kekulu (White),Narahenpita,220.0,2026-09-29,base
+Kekulu (Red),Pettah,190.0,2026-09-29,base
+Kekulu (Red),Narahenpita,190.0,2026-09-29,base
+Ponni Samba (Imp),Pettah,235.0,2026-09-29,base
+Ponni Samba (Imp),Narahenpita,240.0,2026-09-29,base
+Kelawalla,Narahenpita,3200.0,2026-09-29,base
+Thalapath,Narahenpita,2980.0,2026-09-29,base
+Balaya,Narahenpita,1400.0,2026-09-29,base
+Linna,Narahenpita,1180.0,2026-09-29,base
+Beans,Pettah,650.0,2026-09-30,base
+Beans,Narahenpita,800.0,2026-09-30,base
+Carrot,Pettah,250.0,2026-09-30,base
+Carrot,Narahenpita,400.0,2026-09-30,base
+Cabbage,Pettah,400.0,2026-09-30,base
+Cabbage,Narahenpita,400.0,2026-09-30,base
+Tomato,Pettah,600.0,2026-09-30,base
+Tomato,Narahenpita,560.0,2026-09-30,base
+Brinjal,Pettah,350.0,2026-09-30,base
+Brinjal,Narahenpita,560.0,2026-09-30,base
+Pumpkin,Pettah,300.0,2026-09-30,base
+Pumpkin,Narahenpita,280.0,2026-09-30,base
+Snake gourd,Pettah,350.0,2026-09-30,base
+Snake gourd,Narahenpita,460.0,2026-09-30,base
+Green Chilli,Pettah,350.0,2026-09-30,base
+Green Chilli,Narahenpita,600.0,2026-09-30,base
+Lime,Pettah,800.0,2026-09-30,base
+Lime,Narahenpita,1600.0,2026-09-30,base
+Red Onion (Local),Pettah,460.0,2026-09-30,base
+Red Onion (Local),Narahenpita,700.0,2026-09-30,base
+Red Onion (lmp),Pettah,450.0,2026-09-30,base
+Big Onion (Local),Pettah,305.0,2026-09-30,base
+Big Onion (Local),Narahenpita,380.0,2026-09-30,base
+Big Onion (Imp),Pettah,297.0,2026-09-30,base
+Potato (Local),Pettah,400.0,2026-09-30,base
+Potato (Local),Narahenpita,560.0,2026-09-30,base
+Potato (Imp),Pettah,215.0,2026-09-30,base
+Potato (Imp),Narahenpita,200.0,2026-09-30,base
+Dried Chilli (Imp),Pettah,1160.0,2026-09-30,base
+Dried Chilli (Imp),Narahenpita,1240.0,2026-09-30,base
+Coconut (Avg.),Pettah,163.0,2026-09-30,base
+Coconut (Avg.),Narahenpita,200.0,2026-09-30,base
+Coconut oil,Pettah,847.0,2026-09-30,base
+Coconut oil,Narahenpita,852.0,2026-09-30,base
+Red Dhal,Pettah,253.0,2026-09-30,base
+Red Dhal,Narahenpita,280.0,2026-09-30,base
+Sugar (White),Pettah,238.0,2026-09-30,base
+Sugar (White),Narahenpita,250.0,2026-09-30,base
+Egg (White),Pettah,33.0,2026-09-30,base
+Egg (White),Narahenpita,36.0,2026-09-30,base
+Katta (Imp),Pettah,2500.0,2026-09-30,base
+Sprat (Imp),Pettah,1425.0,2026-09-30,base
+Sprat (Imp),Narahenpita,1600.0,2026-09-30,base
+Banana (Sour),Pettah,250.0,2026-09-30,base
+Banana (Sour),Narahenpita,350.0,2026-09-30,base
+Papaw,Pettah,250.0,2026-09-30,base
+Papaw,Narahenpita,280.0,2026-09-30,base
+Pineapple,Pettah,375.0,2026-09-30,base
+Pineapple,Narahenpita,450.0,2026-09-30,base
+Apple (Imp),Pettah,200.0,2026-09-30,base
+Apple (Imp),Narahenpita,290.0,2026-09-30,base
+Orange (Imp),Pettah,225.0,2026-09-30,base
+Orange (Imp),Narahenpita,290.0,2026-09-30,base
+Samba,Pettah,240.0,2026-09-30,base
+Samba,Narahenpita,240.0,2026-09-30,base
+Nadu,Pettah,218.0,2026-09-30,base
+Nadu,Narahenpita,230.0,2026-09-30,base
+Kekulu (White),Pettah,194.0,2026-09-30,base
+Kekulu (White),Narahenpita,220.0,2026-09-30,base
+Kekulu (Red),Pettah,190.0,2026-09-30,base
+Kekulu (Red),Narahenpita,190.0,2026-09-30,base
+Ponni Samba (Imp),Pettah,235.0,2026-09-30,base
+Ponni Samba (Imp),Narahenpita,240.0,2026-09-30,base
+Kelawalla,Narahenpita,3200.0,2026-09-30,base
+Thalapath,Narahenpita,2700.0,2026-09-30,base
+Balaya,Narahenpita,1400.0,2026-09-30,base
+Salaya,Narahenpita,980.0,2026-09-30,base
+Linna,Narahenpita,1080.0,2026-09-30,base
+Beans,Pettah,550.0,2026-12-01,week
+Beans,Narahenpita,700.0,2026-12-01,week
+Carrot,Pettah,800.0,2026-12-01,week
+Carrot,Narahenpita,700.0,2026-12-01,week
+Cabbage,Pettah,450.0,2026-12-01,week
+Cabbage,Narahenpita,600.0,2026-12-01,week
+Tomato,Pettah,650.0,2026-12-01,week
+Tomato,Narahenpita,700.0,2026-12-01,week
+Brinjal,Pettah,300.0,2026-12-01,week
+Brinjal,Narahenpita,560.0,2026-12-01,week
+Pumpkin,Pettah,180.0,2026-12-01,week
+Pumpkin,Narahenpita,300.0,2026-12-01,week
+Snake gourd,Pettah,350.0,2026-12-01,week
+Snake gourd,Narahenpita,560.0,2026-12-01,week
+Green Chilli,Pettah,600.0,2026-12-01,week
+Green Chilli,Narahenpita,900.0,2026-12-01,week
+Lime,Pettah,1000.0,2026-12-01,week
+Lime,Narahenpita,1600.0,2026-12-01,week
+Red Onion (Local),Pettah,800.0,2026-12-01,week
+Red Onion (Local),Narahenpita,1000.0,2026-12-01,week
+Red Onion (Imp),Pettah,750.0,2026-12-01,week
+Big Onion (Local),Narahenpita,400.0,2026-12-01,week
+Big Onion (Imp),Pettah,304.0,2026-12-01,week
+Big Onion (Imp),Narahenpita,380.0,2026-12-01,week
+Potato (Local),Pettah,342.0,2026-12-01,week
+Potato (Local),Narahenpita,350.0,2026-12-01,week
+Potato (Imp),Pettah,202.0,2026-12-01,week
+Potato (Imp),Narahenpita,240.0,2026-12-01,week
+Dried Chilli (Imp),Pettah,2600.0,2026-12-01,week
+Dried Chilli (Imp),Narahenpita,2400.0,2026-12-01,week
+Coconut (Avg.),Pettah,173.0,2026-12-01,week
+Coconut (Avg.),Narahenpita,200.0,2026-12-01,week
+Coconut oil,Pettah,878.0,2026-12-01,week
+Coconut oil,Narahenpita,852.0,2026-12-01,week
+Red Dhal,Pettah,258.0,2026-12-01,week
+Red Dhal,Narahenpita,270.0,2026-12-01,week
+Sugar (White),Pettah,258.0,2026-12-01,week
+Sugar (White),Narahenpita,260.0,2026-12-01,week
+Egg (White),Pettah,43.0,2026-12-01,week
+Egg (White),Narahenpita,44.0,2026-12-01,week
+Katta (Imp),Pettah,2500.0,2026-12-01,week
+Sprat (Imp),Pettah,1238.0,2026-12-01,week
+Sprat (Imp),Narahenpita,1800.0,2026-12-01,week
+Banana (Sour),Pettah,200.0,2026-12-01,week
+Banana (Sour),Narahenpita,260.0,2026-12-01,week
+Papaw,Pettah,150.0,2026-12-01,week
+Papaw,Narahenpita,280.0,2026-12-01,week
+Pineapple,Pettah,275.0,2026-12-01,week
+Pineapple,Narahenpita,380.0,2026-12-01,week
+Apple (Imp),Pettah,200.0,2026-12-01,week
+Apple (Imp),Narahenpita,290.0,2026-12-01,week
+Orange (Imp),Pettah,225.0,2026-12-01,week
+Orange (Imp),Narahenpita,290.0,2026-12-01,week
+Samba,Pettah,240.0,2026-12-01,week
+Samba,Narahenpita,240.0,2026-12-01,week
+Nadu,Pettah,222.0,2026-12-01,week
+Nadu,Narahenpita,230.0,2026-12-01,week
+Kekulu (White),Pettah,194.0,2026-12-01,week
+Kekulu (White),Narahenpita,220.0,2026-12-01,week
+Kekulu (Red),Pettah,197.0,2026-12-01,week
+Kekulu (Red),Narahenpita,190.0,2026-12-01,week
+Ponni Samba (Imp),Pettah,235.0,2026-12-01,week
+Ponni Samba (Imp),Narahenpita,240.0,2026-12-01,week
+Kelawalla,Narahenpita,2800.0,2026-12-01,week
+Thalapath,Narahenpita,2600.0,2026-12-01,week
+Balaya,Narahenpita,1200.0,2026-12-01,week
+Paraw,Narahenpita,1500.0,2026-12-01,week
+Salaya,Narahenpita,580.0,2026-12-01,week
+Hurulla,Narahenpita,1500.0,2026-12-01,week
+Linna,Narahenpita,1040.0,2026-12-01,week
+Beans,Pettah,500.0,2026-12-02,week
+Beans,Narahenpita,600.0,2026-12-02,week
+Carrot,Pettah,750.0,2026-12-02,week
+Carrot,Narahenpita,700.0,2026-12-02,week
+Cabbage,Pettah,450.0,2026-12-02,week
+Cabbage,Narahenpita,600.0,2026-12-02,week
+Tomato,Pettah,450.0,2026-12-02,week
+Tomato,Narahenpita,600.0,2026-12-02,week
+Brinjal,Pettah,350.0,2026-12-02,week
+Brinjal,Narahenpita,560.0,2026-12-02,week
+Pumpkin,Pettah,180.0,2026-12-02,week
+Pumpkin,Narahenpita,280.0,2026-12-02,week
+Snake gourd,Pettah,400.0,2026-12-02,week
+Snake gourd,Narahenpita,480.0,2026-12-02,week
+Green Chilli,Pettah,600.0,2026-12-02,week
+Green Chilli,Narahenpita,800.0,2026-12-02,week
+Lime,Pettah,1000.0,2026-12-02,week
+Lime,Narahenpita,1600.0,2026-12-02,week
+Red Onion (Local),Narahenpita,1000.0,2026-12-02,week
+Red Onion (Imp),Pettah,750.0,2026-12-02,week
+Big Onion (Local),Narahenpita,400.0,2026-12-02,week
+Big Onion (Imp),Pettah,316.0,2026-12-02,week
+Big Onion (Imp),Narahenpita,380.0,2026-12-02,week
+Potato (Local),Pettah,400.0,2026-12-02,week
+Potato (Local),Narahenpita,350.0,2026-12-02,week
+Potato (Imp),Pettah,202.0,2026-12-02,week
+Potato (Imp),Narahenpita,240.0,2026-12-02,week
+Dried Chilli (Imp),Pettah,2567.0,2026-12-02,week
+Dried Chilli (Imp),Narahenpita,2400.0,2026-12-02,week
+Coconut (Avg.),Pettah,173.0,2026-12-02,week
+Coconut (Avg.),Narahenpita,200.0,2026-12-02,week
+Coconut oil,Pettah,878.0,2026-12-02,week
+Coconut oil,Narahenpita,852.0,2026-12-02,week
+Red Dhal,Pettah,258.0,2026-12-02,week
+Red Dhal,Narahenpita,270.0,2026-12-02,week
+Sugar (White),Pettah,260.0,2026-12-02,week
+Sugar (White),Narahenpita,260.0,2026-12-02,week
+Egg (White),Pettah,43.0,2026-12-02,week
+Egg (White),Narahenpita,44.0,2026-12-02,week
+Katta (Imp),Pettah,2500.0,2026-12-02,week
+Sprat (Imp),Pettah,1238.0,2026-12-02,week
+Sprat (Imp),Narahenpita,1800.0,2026-12-02,week
+Banana (Sour),Pettah,200.0,2026-12-02,week
+Banana (Sour),Narahenpita,260.0,2026-12-02,week
+Papaw,Pettah,170.0,2026-12-02,week
+Papaw,Narahenpita,280.0,2026-12-02,week
+Pineapple,Pettah,275.0,2026-12-02,week
+Pineapple,Narahenpita,380.0,2026-12-02,week
+Apple (Imp),Pettah,200.0,2026-12-02,week
+Apple (Imp),Narahenpita,290.0,2026-12-02,week
+Orange (Imp),Pettah,225.0,2026-12-02,week
+Orange (Imp),Narahenpita,290.0,2026-12-02,week
+Samba,Pettah,240.0,2026-12-02,week
+Samba,Narahenpita,240.0,2026-12-02,week
+Nadu,Pettah,222.0,2026-12-02,week
+Nadu,Narahenpita,230.0,2026-12-02,week
+Kekulu (White),Pettah,194.0,2026-12-02,week
+Kekulu (White),Narahenpita,220.0,2026-12-02,week
+Kekulu (Red),Pettah,197.0,2026-12-02,week
+Kekulu (Red),Narahenpita,190.0,2026-12-02,week
+Ponni Samba (Imp),Pettah,235.0,2026-12-02,week
+Ponni Samba (Imp),Narahenpita,240.0,2026-12-02,week
+Kelawalla,Narahenpita,2800.0,2026-12-02,week
+Thalapath,Narahenpita,2600.0,2026-12-02,week
+Balaya,Narahenpita,1200.0,2026-12-02,week
+Paraw,Narahenpita,1500.0,2026-12-02,week
+Salaya,Narahenpita,580.0,2026-12-02,week
+Hurulla,Narahenpita,1480.0,2026-12-02,week
+Linna,Narahenpita,1100.0,2026-12-02,week
+Beans,Pettah,500.0,2026-12-03,week
+Beans,Narahenpita,700.0,2026-12-03,week
+Carrot,Pettah,550.0,2026-12-03,week
+Carrot,Narahenpita,800.0,2026-12-03,week
+Cabbage,Pettah,350.0,2026-12-03,week
+Cabbage,Narahenpita,600.0,2026-12-03,week
+Tomato,Pettah,450.0,2026-12-03,week
+Tomato,Narahenpita,700.0,2026-12-03,week
+Brinjal,Pettah,350.0,2026-12-03,week
+Brinjal,Narahenpita,560.0,2026-12-03,week
+Pumpkin,Pettah,180.0,2026-12-03,week
+Pumpkin,Narahenpita,240.0,2026-12-03,week
+Snake gourd,Pettah,250.0,2026-12-03,week
+Snake gourd,Narahenpita,520.0,2026-12-03,week
+Green Chilli,Pettah,450.0,2026-12-03,week
+Green Chilli,Narahenpita,800.0,2026-12-03,week
+Lime,Pettah,1000.0,2026-12-03,week
+Lime,Narahenpita,1600.0,2026-12-03,week
+Red Onion (Local),Narahenpita,1000.0,2026-12-03,week
+Red Onion (Imp),Pettah,700.0,2026-12-03,week
+Big Onion (Local),Narahenpita,400.0,2026-12-03,week
+Big Onion (Imp),Pettah,312.0,2026-12-03,week
+Big Onion (Imp),Narahenpita,380.0,2026-12-03,week
+Potato (Local),Pettah,400.0,2026-12-03,week
+Potato (Local),Narahenpita,350.0,2026-12-03,week
+Potato (Imp),Pettah,200.0,2026-12-03,week
+Potato (Imp),Narahenpita,240.0,2026-12-03,week
+Dried Chilli (Imp),Pettah,2767.0,2026-12-03,week
+Dried Chilli (Imp),Narahenpita,2400.0,2026-12-03,week
+Coconut (Avg.),Pettah,173.0,2026-12-03,week
+Coconut (Avg.),Narahenpita,200.0,2026-12-03,week
+Coconut oil,Pettah,878.0,2026-12-03,week
+Coconut oil,Narahenpita,852.0,2026-12-03,week
+Red Dhal,Pettah,260.0,2026-12-03,week
+Red Dhal,Narahenpita,270.0,2026-12-03,week
+Sugar (White),Pettah,260.0,2026-12-03,week
+Sugar (White),Narahenpita,260.0,2026-12-03,week
+Egg (White),Pettah,43.0,2026-12-03,week
+Egg (White),Narahenpita,44.0,2026-12-03,week
+Katta (Imp),Pettah,2500.0,2026-12-03,week
+Sprat (Imp),Pettah,1238.0,2026-12-03,week
+Sprat (Imp),Narahenpita,1800.0,2026-12-03,week
+Banana (Sour),Pettah,200.0,2026-12-03,week
+Banana (Sour),Narahenpita,280.0,2026-12-03,week
+Papaw,Pettah,200.0,2026-12-03,week
+Papaw,Narahenpita,290.0,2026-12-03,week
+Pineapple,Pettah,225.0,2026-12-03,week
+Pineapple,Narahenpita,350.0,2026-12-03,week
+Apple (Imp),Pettah,200.0,2026-12-03,week
+Apple (Imp),Narahenpita,290.0,2026-12-03,week
+Orange (Imp),Pettah,225.0,2026-12-03,week
+Orange (Imp),Narahenpita,290.0,2026-12-03,week
+Samba,Pettah,240.0,2026-12-03,week
+Samba,Narahenpita,240.0,2026-12-03,week
+Nadu,Pettah,222.0,2026-12-03,week
+Nadu,Narahenpita,230.0,2026-12-03,week
+Kekulu (White),Pettah,194.0,2026-12-03,week
+Kekulu (White),Narahenpita,220.0,2026-12-03,week
+Kekulu (Red),Pettah,197.0,2026-12-03,week
+Kekulu (Red),Narahenpita,190.0,2026-12-03,week
+Ponni Samba (Imp),Pettah,235.0,2026-12-03,week
+Ponni Samba (Imp),Narahenpita,240.0,2026-12-03,week
+Kelawalla,Narahenpita,2800.0,2026-12-03,week
+Thalapath,Narahenpita,2600.0,2026-12-03,week
+Balaya,Narahenpita,1200.0,2026-12-03,week
+Paraw,Narahenpita,1700.0,2026-12-03,week
+Salaya,Narahenpita,600.0,2026-12-03,week
+Hurulla,Narahenpita,1480.0,2026-12-03,week
+Linna,Narahenpita,1100.0,2026-12-03,week
+Beans,Pettah,450.0,2026-12-04,week
+Beans,Narahenpita,600.0,2026-12-04,week
+Carrot,Pettah,550.0,2026-12-04,week
+Carrot,Narahenpita,800.0,2026-12-04,week
+Cabbage,Pettah,450.0,2026-12-04,week
+Cabbage,Narahenpita,600.0,2026-12-04,week
+Tomato,Pettah,450.0,2026-12-04,week
+Tomato,Narahenpita,600.0,2026-12-04,week
+Brinjal,Pettah,300.0,2026-12-04,week
+Brinjal,Narahenpita,480.0,2026-12-04,week
+Pumpkin,Pettah,180.0,2026-12-04,week
+Pumpkin,Narahenpita,200.0,2026-12-04,week
+Snake gourd,Pettah,350.0,2026-12-04,week
+Snake gourd,Narahenpita,480.0,2026-12-04,week
+Green Chilli,Pettah,550.0,2026-12-04,week
+Green Chilli,Narahenpita,700.0,2026-12-04,week
+Lime,Pettah,1000.0,2026-12-04,week
+Lime,Narahenpita,1400.0,2026-12-04,week
+Red Onion (Imp),Pettah,700.0,2026-12-04,week
+Red Onion (Imp),Narahenpita,1000.0,2026-12-04,week
+Big Onion (Local),Narahenpita,400.0,2026-12-04,week
+Big Onion (Imp),Pettah,304.0,2026-12-04,week
+Big Onion (Imp),Narahenpita,380.0,2026-12-04,week
+Potato (Local),Pettah,425.0,2026-12-04,week
+Potato (Local),Narahenpita,580.0,2026-12-04,week
+Potato (Imp),Pettah,221.0,2026-12-04,week
+Potato (Imp),Narahenpita,240.0,2026-12-04,week
+Dried Chilli (Imp),Pettah,2800.0,2026-12-04,week
+Dried Chilli (Imp),Narahenpita,2400.0,2026-12-04,week
+Coconut (Avg.),Pettah,173.0,2026-12-04,week
+Coconut (Avg.),Narahenpita,200.0,2026-12-04,week
+Coconut oil,Pettah,878.0,2026-12-04,week
+Coconut oil,Narahenpita,852.0,2026-12-04,week
+Red Dhal,Pettah,258.0,2026-12-04,week
+Red Dhal,Narahenpita,270.0,2026-12-04,week
+Sugar (White),Pettah,258.0,2026-12-04,week
+Sugar (White),Narahenpita,260.0,2026-12-04,week
+Egg (White),Pettah,43.0,2026-12-04,week
+Egg (White),Narahenpita,45.0,2026-12-04,week
+Katta (Imp),Pettah,2433.0,2026-12-04,week
+Sprat (Imp),Pettah,1250.0,2026-12-04,week
+Sprat (Imp),Narahenpita,1600.0,2026-12-04,week
+Banana (Sour),Pettah,200.0,2026-12-04,week
+Banana (Sour),Narahenpita,280.0,2026-12-04,week
+Papaw,Pettah,200.0,2026-12-04,week
+Papaw,Narahenpita,290.0,2026-12-04,week
+Pineapple,Pettah,225.0,2026-12-04,week
+Pineapple,Narahenpita,350.0,2026-12-04,week
+Apple (Imp),Pettah,200.0,2026-12-04,week
+Apple (Imp),Narahenpita,290.0,2026-12-04,week
+Orange (Imp),Pettah,225.0,2026-12-04,week
+Orange (Imp),Narahenpita,290.0,2026-12-04,week
+Samba,Pettah,240.0,2026-12-04,week
+Samba,Narahenpita,240.0,2026-12-04,week
+Nadu,Pettah,222.0,2026-12-04,week
+Nadu,Narahenpita,230.0,2026-12-04,week
+Kekulu (White),Pettah,194.0,2026-12-04,week
+Kekulu (White),Narahenpita,200.0,2026-12-04,week
+Kekulu (Red),Pettah,197.0,2026-12-04,week
+Kekulu (Red),Narahenpita,190.0,2026-12-04,week
+Ponni Samba (Imp),Pettah,235.0,2026-12-04,week
+Ponni Samba (Imp),Narahenpita,240.0,2026-12-04,week
+Kelawalla,Narahenpita,2460.0,2026-12-04,week
+Thalapath,Narahenpita,2540.0,2026-12-04,week
+Balaya,Narahenpita,1360.0,2026-12-04,week
+Salaya,Narahenpita,580.0,2026-12-04,week
+Linna,Narahenpita,1100.0,2026-12-04,week

@@ -1,0 +1,33 @@
+horizon,week_first,week_last_report,item,product_code,item_name,category,markets,cbsl_base,cbsl_week,week_Pettah,week_Narahenpita,actual_pct,forecast_pct,low_pct,high_pct,forecast_dir,actual_dir,in_range
+9,2026-12-01,2026-12-04,Big Onion (Imp),B.Onions_Imported_BIGONIONS_1kg,B.Onions Imported 1kg,Big Onions,1,294.7,309.0,309.0,380.0,4.8,2.3,-17.2,19.3,Stable,Stable,True
+9,2026-12-01,2026-12-04,Coconut (Avg.),Coconut_Average_COCONUT_Each,Average Coconuts Each,Coconut,2,179.9,186.5,173.0,200.0,4.0,3.8,2.9,30.8,Stable,Stable,True
+9,2026-12-01,2026-12-04,Katta (Imp),Katta_DRIEDFISH_1Kg,Katta 1Kg,Dried Fish,1,2528.4,2483.2,2483.2,,-1.8,-6.4,-24.2,9.2,Fall,Stable,True
+9,2026-12-01,2026-12-04,Sprat (Imp),Spratts_DRIEDFISH_1Kg,Spratts 1Kg,Dried Fish,2,1515.9,1495.5,1241.0,1750.0,-2.6,-9.5,-26.7,5.6,Fall,Stable,True
+9,2026-12-01,2026-12-04,Egg (White),Egg_White_EGGS_Each,Egg - White Each,Eggs,2,34.7,43.6,43.0,44.2,25.7,1.9,-17.5,18.9,Stable,Rise,False
+9,2026-12-01,2026-12-04,Banana (Sour),Sour_Plantain_FRUITS_1Kg,Sour Plantain 1Kg,Fruits,2,291.4,235.0,200.0,270.0,-17.1,-7.8,-33.9,8.9,Fall,Fall,True
+9,2026-12-01,2026-12-04,Papaw,Papaw_FRUITS_1Kg,Papaw 1Kg,Fruits,2,272.1,232.5,180.0,285.0,-16.5,3.4,-25.9,22.1,Stable,Fall,True
+9,2026-12-01,2026-12-04,Pineapple,Pineapple_FRUITS_1Kg,Pineapple 1Kg,Fruits,2,394.6,307.5,250.0,365.0,-22.7,-10.0,-35.6,6.2,Fall,Fall,True
+9,2026-12-01,2026-12-04,Brinjal,Brinjal_LCVEG_1kg,Brinjal 1kg,Low Country Vegetables,2,435.0,432.5,325.0,540.0,-1.8,7.7,-23.0,33.0,Rise,Stable,True
+9,2026-12-01,2026-12-04,Green Chilli,Green_Chillies_LCVEG_1kg,Green Chillies 1kg,Low Country Vegetables,2,507.1,675.0,550.0,800.0,34.7,-7.8,-34.0,13.9,Fall,Rise,False
+9,2026-12-01,2026-12-04,Lime,Limes_LCVEG_1kg,Limes 1kg,Low Country Vegetables,2,1150.0,1275.0,1000.0,1550.0,11.6,-19.2,-42.2,-0.2,Fall,Rise,False
+9,2026-12-01,2026-12-04,Pumpkin,Red_Pumpkin_LCVEG_1kg,Red Pumpkin 1kg,Low Country Vegetables,2,262.1,217.5,180.0,255.0,-18.3,-8.3,-34.4,13.2,Fall,Fall,True
+9,2026-12-01,2026-12-04,Snake gourd,Snake_Gourd_LCVEG_1kg,Snake Gourd 1kg,Low Country Vegetables,2,369.3,423.8,337.5,510.0,14.0,8.3,-22.6,33.7,Rise,Rise,True
+9,2026-12-01,2026-12-04,Coconut oil,CoconutOil_OILANDFATS_750ml,Coconut Oil 750ml,Oils and Fats,2,844.8,865.0,878.0,852.0,2.4,-2.8,-21.2,13.4,Stable,Stable,True
+9,2026-12-01,2026-12-04,Potato (Imp),Potatoes_Imported_POTATOES_1Kg,Imported Potatoes 1Kg,Potatoes,2,216.7,223.1,206.2,240.0,2.7,-2.6,-21.1,13.6,Stable,Stable,True
+9,2026-12-01,2026-12-04,Potato (Local),Potatoes_Local_POTATOES_1Kg,Local Potatoes 1Kg,Potatoes,2,450.2,399.6,391.8,407.5,-10.5,-10.3,-27.4,4.6,Fall,Fall,True
+9,2026-12-01,2026-12-04,Red Dhal,Mysore_Dhall_Average_PULSESANDFLOUR_1Kg,Mysore Dhall - Average 1Kg,Pulses and Flour,2,266.6,264.2,258.5,270.0,-0.8,-2.0,-16.0,2.0,Stable,Stable,True
+9,2026-12-01,2026-12-04,Red Onion (Local),Red_Onions_Average_REDONIONS_1Kg,Red Onions Average 1Kg,Red Onions,2,572.9,900.0,800.0,1000.0,60.1,-3.6,-22.0,12.4,Stable,Rise,False
+9,2026-12-01,2026-12-04,Kekulu (Red),Raw_Red_Average_RICE_1Kg,Raw Red Average 1Kg,Rice,2,190.0,193.5,197.0,190.0,1.8,-0.1,-2.5,8.4,Stable,Stable,True
+9,2026-12-01,2026-12-04,Nadu,Nadu_White_RICE_1Kg,Nadu White 1Kg,Rice,2,224.1,226.0,222.0,230.0,0.8,0.6,-1.8,9.1,Stable,Stable,True
+9,2026-12-01,2026-12-04,Samba,Samba_Average_RICE_1Kg,Samba Average 1Kg,Rice,2,240.0,240.0,240.0,240.0,0.0,0.3,-2.1,8.8,Stable,Stable,True
+9,2026-12-01,2026-12-04,Balaya,Balaya_SEAFISH_LARGE_1Kg,Balaya 1Kg,Sea Fish (Large),1,1242.9,1240.0,,1240.0,-0.2,-16.0,-31.9,-8.6,Fall,Stable,False
+9,2026-12-01,2026-12-04,Kelawalla,Kelewella_SEAFISH_LARGE_1Kg,Kelewella 1Kg,Sea Fish (Large),1,3120.0,2715.0,,2715.0,-13.0,-6.9,-24.5,1.2,Fall,Fall,True
+9,2026-12-01,2026-12-04,Paraw,Paraw_SEAFISH_LARGE_1Kg,Paraw 1Kg,Sea Fish (Large),1,1810.0,1566.7,,1566.7,-13.4,-5.2,-23.1,3.0,Fall,Fall,True
+9,2026-12-01,2026-12-04,Salaya,Salaya_SEAFISH_SMALL_1Kg,Salaya 1Kg,Sea Fish (Large),1,676.7,585.0,,585.0,-13.5,-6.9,-24.5,1.2,Fall,Fall,True
+9,2026-12-01,2026-12-04,Thalapath,Thalapath_SEAFISH_LARGE_1Kg,Thalapath 1Kg,Sea Fish (Large),1,2974.3,2585.0,,2585.0,-13.1,-6.0,-23.8,2.2,Fall,Fall,True
+9,2026-12-01,2026-12-04,Dried Chilli (Imp),Dried_Chillies_No1._SPICES_1Kg,Dried Chillies No1. 1Kg,Spices,2,1199.3,2541.8,2683.5,2400.0,111.7,-1.0,-11.7,6.0,Stable,Rise,False
+9,2026-12-01,2026-12-04,Sugar (White),Sugar_SUGER_1Kg,Sugar 1Kg,Sugar,2,243.8,259.5,259.0,260.0,6.5,-3.3,-21.6,12.9,Stable,Rise,True
+9,2026-12-01,2026-12-04,Beans,Beans_Green_UPCVEG_1kg,Beans Green 1kg,Up Country Vegetables,2,637.9,575.0,500.0,650.0,-10.0,6.6,-34.9,40.6,Rise,Fall,True
+9,2026-12-01,2026-12-04,Cabbage,CabbaggeSeed_UPCVEG_1kg,Cabbage Seed 1kg,Up Country Vegetables,2,345.0,512.5,425.0,600.0,47.3,-15.4,-48.3,11.6,Fall,Rise,False
+9,2026-12-01,2026-12-04,Carrot,Carrot_UPCVEG_1kg,Carrot 1kg,Up Country Vegetables,2,312.1,706.2,662.5,750.0,132.9,-4.2,-41.5,26.4,Stable,Rise,False
+9,2026-12-01,2026-12-04,Tomato,Tomatoe_No1._UPCVEG_1kg,Tomato No1. 1kg,Up Country Vegetables,2,477.9,575.0,500.0,650.0,19.8,-18.1,-50.0,8.0,Fall,Rise,False
