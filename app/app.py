@@ -1,12 +1,16 @@
-"""PolaPrice LK: Sri Lanka food price forecaster (Streamlit app).
+"""PolaPrice LK: weekly food price forecasts for Colombo markets (Streamlit app).
 
 Run locally:  streamlit run app/app.py
 The app does no training: it loads the saved models and small Parquet files.
 """
 from __future__ import annotations
 
+import calendar
 import json
+import re
 import sys
+from datetime import date
+from html import escape
 from pathlib import Path
 
 import numpy as np
@@ -20,19 +24,86 @@ sys.path.insert(0, str(ROOT / "src"))
 import config  # noqa: E402
 from predict import apply_scenario, apply_today_price, explain, forecast, load_artifacts  # noqa: E402
 
-st.set_page_config(page_title="PolaPrice LK: food price forecasts", page_icon="🥕", layout="wide")
+st.set_page_config(page_title="PolaPrice LK · Food price forecasts", layout="wide",
+                   initial_sidebar_state="collapsed")
 
-COLORS = {"Rise": "#d62828", "Stable": "#6c757d", "Fall": "#2a9d8f"}
-ARROWS = {"Rise": "▲", "Stable": "●", "Fall": "▼"}
-UP, DOWN = "#d62828", "#2a9d8f"   # pushes price up / down
+# --------------------------------------------------------------------------
+# Look and feel
+# --------------------------------------------------------------------------
+NAVY, SAND, INK, MUTED = "#14213D", "#F1EADB", "#3D4656", "#6B7385"
+UP, DOWN, FLAT = "#B23A24", "#1F7A70", "#5B6474"
+DIR_COLOR = {"Rise": UP, "Fall": DOWN, "Stable": FLAT}
+DIR_FILL = {"Rise": "rgba(178,58,36,0.13)", "Fall": "rgba(31,122,112,0.13)", "Stable": "rgba(91,100,116,0.13)"}
+DIR_WORDS = {"Rise": "likely to go up", "Fall": "likely to come down", "Stable": "likely to stay about the same"}
+DIR_SHORT = {"Rise": "Likely to rise", "Fall": "Likely to fall", "Stable": "Stable"}
+
+st.markdown(f"""
+<style>
+  #MainMenu, footer {{visibility: hidden;}}
+  .block-container {{padding-top: 1.6rem; padding-bottom: 3rem; max-width: 1180px;}}
+  h1, h2, h3, h4 {{color: {NAVY}; letter-spacing: -0.01em;}}
+  .brand {{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:2px;}}
+  .brand-name {{font-size:2.1rem; font-weight:800; color:{NAVY};}}
+  .brand-tag {{font-size:1.05rem; color:{MUTED};}}
+  .fresh {{display:inline-block; background:{SAND}; color:{INK}; border-radius:999px; padding:4px 12px;
+           font-size:0.85rem; margin: 6px 0 14px 0;}}
+  .answer {{background:#FFFFFF; border-radius:16px; padding:24px 26px; border-left:10px solid var(--c);
+            box-shadow: 0 1px 3px rgba(20,33,61,.08); margin-bottom: 8px;}}
+  .answer .item {{font-size:.9rem; color:{MUTED}; text-transform:uppercase; letter-spacing:.06em; font-weight:600;}}
+  .answer .headline {{font-size:1.9rem; font-weight:800; color:{NAVY}; line-height:1.2; margin:6px 0 10px;}}
+  .answer .headline span {{color: var(--c);}}
+  .answer .detail {{font-size:1.1rem; color:{INK}; line-height:1.55;}}
+  .answer .detail b {{color:{NAVY};}}
+  .pill {{display:inline-block; border-radius:999px; padding:3px 12px; font-weight:700; font-size:.9rem;
+          color:#FFFFFF; background: var(--c);}}
+  .tiles {{display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:14px; margin-top:16px;}}
+  .tile {{background:{SAND}; border-radius:12px; padding:14px 16px;}}
+  .tile .k {{font-size:.8rem; color:{MUTED}; font-weight:600; text-transform:uppercase; letter-spacing:.05em;}}
+  .tile .v {{font-size:1.45rem; font-weight:800; color:{NAVY};}}
+  .reason {{background:#FFFFFF; border-radius:12px; padding:13px 18px; margin-bottom:10px;
+            border-left:6px solid var(--c); box-shadow: 0 1px 2px rgba(20,33,61,.06);}}
+  .reason .eff {{font-weight:700; color: var(--c); font-size:.92rem;}}
+  .reason .txt {{font-size:1.03rem; color:{INK};}}
+  .list-card {{background:#FFFFFF; border-radius:14px; padding:16px 20px; box-shadow: 0 1px 2px rgba(20,33,61,.06);}}
+  .list-row {{display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #EEE7D8;}}
+  .list-row:last-child {{border-bottom:none;}}
+  .list-row .n {{color:{NAVY}; font-weight:600;}}
+  .list-row .p {{color:{INK}; white-space:nowrap;}}
+  .note {{color:{MUTED}; font-size:.92rem;}}
+  @media (max-width: 640px) {{
+    .answer .headline {{font-size:1.45rem;}}
+    .tiles {{grid-template-columns: 1fr;}}
+    .list-row {{flex-direction:column; gap:2px;}}
+  }}
+</style>
+""", unsafe_allow_html=True)
 
 
 # --------------------------------------------------------------------------
-# Cached loading
+# Data
 # --------------------------------------------------------------------------
-@st.cache_resource(show_spinner="Loading models…")
+@st.cache_resource(show_spinner="Loading the forecasting models…")
 def get_artifacts(h):
     return load_artifacts(h)
+
+
+UNIT_WORDS = {"1kg": "per kg", "each": "each", "bunch": "per bunch", "400g": "per 400 g pack",
+              "450g": "per 450 g loaf", "500g": "per 500 g", "750ml": "per 750 ml bottle",
+              "425g": "per 425 g tin", "1kgpkt": "per 1 kg packet", "100nuts": "per 100 nuts",
+              "100leaves": "per 100 leaves"}
+NAME_FIXES = {"B.Onions Imported": "Big Onions (imported)", "Tomato No1.": "Tomato",
+              "Average Coconuts": "Coconut – Average", "Large Coconuts": "Coconut – Large",
+              "Medium Coconuts": "Coconut – Medium", "Small Coconuts": "Coconut – Small",
+              "MaldiveFish U": "Maldive Fish", "Dried Chillies No1.": "Dried Chillies",
+              "Anchor": "Milk Powder – Anchor", "Lactogen I": "Milk Powder – Lactogen I",
+              "Lactogen II": "Milk Powder – Lactogen II", "Beet Root": "Beetroot", "KnolKhol": "Knol Khol"}
+UNIT_RE = re.compile(r"\s*(1\s?kg\s?pkt|1\s?kg|\d+\s?g|\d+\s?ml|each|bunch|100\s?nuts|100\s?leaves)\s*$", re.I)
+
+
+def clean_name(raw):
+    n = UNIT_RE.sub("", str(raw)).strip()
+    n = NAME_FIXES.get(n, n)
+    return re.sub(r"\s+-\s+", " – ", n)
 
 
 @st.cache_data(show_spinner=False)
@@ -42,229 +113,334 @@ def get_data():
     hist = pd.read_parquet(d / "history.parquet")
     outlook = pd.read_parquet(d / "outlook.parquet")
     meta = json.loads((d / "meta.json").read_text())
-    metrics_path = config.MODELS_DIR / "metrics.json"
-    metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
-    return latest, hist, outlook, meta, metrics
+    mpath = config.MODELS_DIR / "metrics.json"
+    metrics = json.loads(mpath.read_text()) if mpath.exists() else {}
+
+    items = latest.drop_duplicates("product_code")[["product_code", "item_name", "category", "unit"]].copy()
+    for c in ["product_code", "item_name", "category", "unit"]:
+        items[c] = items[c].astype(str)
+    items["name"] = items["item_name"].map(clean_name)
+    items["unit_words"] = items["unit"].str.lower().map(UNIT_WORDS).fillna("")
+    items["label"] = items["name"] + "  ·  " + items["category"]
+    items = items.sort_values("name").reset_index(drop=True)
+    return latest, hist, outlook, meta, metrics, items
 
 
-latest, hist, outlook, meta, metrics = get_data()
+latest, hist, outlook, meta, metrics, items = get_data()
+ITEM_BY_CODE = items.set_index("product_code")
+
+
+def week_parts(label):
+    y, m, w = re.match(r"(\d{4})-(\d{2})-W(\d)", label).groups()
+    return int(y), int(m), int(w)
+
+
+def week_words(label):
+    y, m, w = week_parts(label)
+    return f"{['1st', '2nd', '3rd', '4th'][w - 1]} week of {calendar.month_name[m]} {y}"
+
+
+def week_date(label):
+    y, m, w = week_parts(label)
+    return date(y, m, [1, 8, 15, 22][w - 1])
 
 
 def rs(x):
     return f"Rs. {x:,.0f}" if x >= 100 else f"Rs. {x:,.2f}"
 
 
-def badge(direction, change):
-    return (f"<span style='background:{COLORS[direction]};color:white;padding:6px 14px;border-radius:16px;"
-            f"font-weight:600;font-size:1.05rem'>{ARROWS[direction]} {direction} ({change:+.1f}%)</span>")
+def horizon_words(x):
+    return "In 4 weeks" if x == 4 else "Next week"
 
 
-def item_picker(key):
-    cats = sorted(latest["category"].astype(str).unique())
-    c1, c2, c3 = st.columns([1.2, 1.6, 1])
-    default_cat = cats.index("Up Country Vegetables") if "Up Country Vegetables" in cats else 0
-    cat = c1.selectbox("Category", cats, index=default_cat, key=f"{key}_cat")
-    items = (latest[latest["category"].astype(str) == cat]
-             .drop_duplicates("product_code").sort_values("item_name"))
-    names = items["item_name"].tolist()
-    default_item = next((i for i, n in enumerate(names) if n.lower().startswith(("carrot", "tomato"))), 0)
-    name = c2.selectbox("Item", names, index=default_item, key=f"{key}_item")
-    h = c3.radio("Forecast for", config.HORIZONS, format_func=lambda x: "next week" if x == 1 else "4 weeks ahead",
-                 index=1, key=f"{key}_h", horizontal=True)
-    code = items.loc[items["item_name"] == name, "product_code"].iloc[0]
+LATEST_WORDS = week_words(meta["latest_week_label"])
+
+# --------------------------------------------------------------------------
+# Building blocks
+# --------------------------------------------------------------------------
+st.markdown(f"""
+<div class="brand"><span class="brand-name">PolaPrice LK</span>
+<span class="brand-tag">Where food prices in Colombo markets are heading, and why</span></div>
+<span class="fresh">Based on official DCS retail prices up to the {LATEST_WORDS}</span>
+""", unsafe_allow_html=True)
+
+
+def item_controls(key_prefix):
+    c1, c2 = st.columns([2.2, 1])
+    labels = items["label"].tolist()
+    default = next((i for i, n in enumerate(items["name"]) if n == "Carrot"), 0)
+    label = c1.selectbox("Food item", labels, index=default, key=f"{key_prefix}_item",
+                         help="Start typing to search, for example 'tomato' or 'coconut'")
+    h = c2.segmented_control("Forecast for", options=[4, 1], default=4, key=f"{key_prefix}_h",
+                             format_func=horizon_words) or 4
+    code = items.loc[items["label"] == label, "product_code"].iloc[0]
     row = latest[(latest["product_code"].astype(str) == code) & (latest["horizon"] == h)]
-    return code, name, h, row
+    return code, h, row
 
 
-def shap_chart(contrib, n=8, title="What drives this forecast"):
+def answer_card(code, fc, h, note=""):
+    it = ITEM_BY_CODE.loc[code]
+    c = DIR_COLOR[fc.direction]
+    target = week_words(meta["target_weeks"][str(h)])
+    sign = "+" if fc.change_pct >= 0 else "−"
+    st.markdown(f"""
+<div class="answer" style="--c:{c}">
+  <div class="item">{escape(it["name"])} · {escape(it["unit_words"])}</div>
+  <div class="headline">The price is <span>{DIR_WORDS[fc.direction]}</span></div>
+  <div class="detail">Expected around <b>{rs(fc.forecast_price)}</b> in the {target}
+  ({sign}{abs(fc.change_pct):.1f}% from {rs(fc.base_price)} now).<br>
+  Most likely between <b>{rs(fc.low_price)}</b> and <b>{rs(fc.high_price)}</b>.{note}</div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Price now</div><div class="v">{rs(fc.base_price)}</div></div>
+    <div class="tile"><div class="k">Forecast</div><div class="v">{rs(fc.forecast_price)}</div></div>
+    <div class="tile"><div class="k">Outlook</div><div class="v"><span class="pill" style="--c:{c}">{DIR_SHORT[fc.direction]}</span></div></div>
+  </div>
+</div>""", unsafe_allow_html=True)
+
+
+def reason_cards(why):
+    for r in why:
+        up = r["shap"] > 0
+        pct = np.expm1(r["shap"]) * 100
+        eff = f"Pushes the price up ({pct:+.1f}%)" if up else f"Pulls the price down ({pct:+.1f}%)"
+        txt = r["text"].split(" — ")[0]
+        st.markdown(f"""<div class="reason" style="--c:{UP if up else DOWN}"><div class="eff">{eff}</div>
+<div class="txt">{escape(txt)}</div></div>""", unsafe_allow_html=True)
+
+
+def factor_chart(contrib, n=10):
     top = contrib.head(n).iloc[::-1]
     fig = go.Figure(go.Bar(
         x=top["effect_pct"], y=top["label"], orientation="h",
         marker_color=[UP if v > 0 else DOWN for v in top["effect_pct"]],
-        text=[f"{v:+.1f}%" for v in top["effect_pct"]], textposition="outside",
+        text=[f"{v:+.1f}%" for v in top["effect_pct"]], textposition="outside", cliponaxis=False,
         hovertemplate="%{y}: %{x:+.2f}%<extra></extra>"))
     lim = max(1.0, top["effect_pct"].abs().max() * 1.35)
-    fig.update_layout(title=title, height=60 + 38 * len(top), margin=dict(l=10, r=10, t=40, b=10),
-                      xaxis=dict(title="effect on forecast (%)", range=[-lim, lim], zeroline=True),
-                      showlegend=False)
+    fig.update_layout(height=70 + 34 * len(top), margin=dict(l=10, r=30, t=10, b=10),
+                      xaxis=dict(title="effect on the forecast (%)", range=[-lim, lim], zeroline=True,
+                                 zerolinecolor="#BFB8A8", gridcolor="#F4EFE4"),
+                      plot_bgcolor="#FFFFFF", paper_bgcolor="rgba(0,0,0,0)", showlegend=False,
+                      font=dict(color=INK))
     return fig
 
 
-def forecast_block(art, X, h):
-    fc = forecast(art, X).iloc[0]
-    target = meta["target_weeks"][str(h)]
-    c1, c2, c3 = st.columns(3)
-    c1.metric(f"Forecast price ({target})", rs(fc.forecast_price), f"{fc.change_pct:+.1f}%",
-              delta_color="inverse")
-    c2.metric("Likely range (80%)", f"{rs(fc.low_price)} – {rs(fc.high_price)}")
-    c3.metric("Price now", rs(fc.base_price))
-    st.markdown(badge(fc.direction, fc.change_pct), unsafe_allow_html=True)
-    return fc
+def history_chart(code, fc, h):
+    hi = hist[hist["product_code"].astype(str) == code].copy()
+    hi = hi[hi["week_index"] > meta["latest_week_index"] - 2 * 48].dropna(subset=["price_lkr"])
+    hi = hi.sort_values("week_index")
+    hi["date"] = pd.to_datetime(hi["week_start"])
+    last_date = pd.Timestamp(week_date(meta["latest_week_label"]))
+    tdate = pd.Timestamp(week_date(meta["target_weeks"][str(h)]))
+    c = DIR_COLOR[fc.direction]
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=hi["date"], y=hi["price_lkr"], mode="lines", name="Official price (DCS)",
+                             line=dict(color=NAVY, width=2.2),
+                             hovertemplate="%{x|%d %b %Y}: Rs. %{y:,.0f}<extra></extra>"))
+    fig.add_trace(go.Scatter(x=[last_date, tdate, tdate, last_date],
+                             y=[fc.base_price, fc.high_price, fc.low_price, fc.base_price],
+                             fill="toself", fillcolor=DIR_FILL[fc.direction], line=dict(width=0),
+                             name="Likely range", hoverinfo="skip"))
+    fig.add_trace(go.Scatter(x=[last_date, tdate], y=[fc.base_price, fc.forecast_price], mode="lines+markers",
+                             name="Forecast", line=dict(color=c, width=2.5, dash="dash"),
+                             marker=dict(size=[0, 11], color=c),
+                             hovertemplate="%{x|%d %b %Y}: Rs. %{y:,.0f}<extra></extra>"))
+    fig.update_layout(height=340, margin=dict(l=10, r=10, t=30, b=10), yaxis_title="Rs.",
+                      title=dict(text="Last two years and the forecast", font=dict(size=14, color=NAVY)),
+                      plot_bgcolor="#FFFFFF", paper_bgcolor="rgba(0,0,0,0)", font=dict(color=INK),
+                      legend=dict(orientation="h", y=-0.15))
+    fig.update_yaxes(gridcolor="#EEE7D8")
+    fig.update_xaxes(gridcolor="#F4EFE4")
+    return fig
 
 
-# --------------------------------------------------------------------------
-st.title("🥕 PolaPrice LK")
-st.caption(f"Sri Lanka food price forecasts for Colombo markets, explained. Latest DCS data: "
-           f"**{meta['latest_week_label']}** · {meta['n_items']} items")
-
-tab_fc, tab_wi, tab_out, tab_about = st.tabs(["🔮 Forecast", "🧪 What-if", "📊 Market outlook", "ℹ️ About"])
+tab_fc, tab_wi, tab_out, tab_about = st.tabs(["Price forecast", "What if", "Market outlook", "About"])
 
 # ------------------------------- Forecast ----------------------------------
-def render_forecast(code, name, h, row):
-    art = get_artifacts(h)
-    X = row.copy()
-
-    with st.expander("Seen a different price at your market today? (optional)"):
-        today = st.number_input("Price you see today (Rs.)", min_value=0.0, value=0.0, step=10.0,
-                                help="Leave at 0 to use the latest official DCS price.")
-    if today > 0:
-        X = apply_today_price(X, today)
-        st.info(f"Using your price of {rs(today)} instead of the DCS price of {rs(row['base_price'].iloc[0])}.")
-    if int(row["weeks_since_obs"].iloc[0]) > 0:
-        st.warning(f"No DCS price was reported for the latest week; using the last reported price "
-                   f"({int(row['weeks_since_obs'].iloc[0])} week(s) old).")
-
-    fc = forecast_block(art, X, h)
-
-    # history chart
-    hi = hist[hist["product_code"].astype(str) == code].sort_values("week_index")
-    hi = hi[hi["week_index"] > meta["latest_week_index"] - 2 * 48]
-    tw = meta["latest_week_index"] + h
-    fig = go.Figure()
-    fig.add_trace(go.Scatter(x=hi["week_label"], y=hi["price_lkr"], mode="lines", name="Actual (DCS)",
-                             line=dict(color="#264653", width=2), connectgaps=False))
-    fig.add_trace(go.Scatter(
-        x=[hi["week_label"].iloc[-1], meta["target_weeks"][str(h)]], y=[fc.base_price, fc.forecast_price],
-        mode="lines+markers", name="Forecast", line=dict(color=COLORS[fc.direction], dash="dash"),
-        marker=dict(size=[6, 12])))
-    fig.add_trace(go.Scatter(
-        x=[meta["target_weeks"][str(h)]] * 2, y=[fc.low_price, fc.high_price], mode="lines",
-        name="80% range", line=dict(color=COLORS[fc.direction], width=8), opacity=0.3))
-    fig.update_layout(title=f"{name}: last 2 years and forecast", height=380, yaxis_title="Rs.",
-                      margin=dict(l=10, r=10, t=40, b=10), legend=dict(orientation="h", y=-0.2),
-                      xaxis=dict(nticks=12))
-    st.plotly_chart(fig, width="stretch")
-
-    st.subheader("Why?")
-    contrib, why, _ = explain(art, X)
-    for r in why:
-        st.markdown(f"- {r['text']}")
-    st.plotly_chart(shap_chart(contrib), width="stretch")
-    st.caption("Red bars push the forecast up and green bars pull it down (SHAP values of the LightGBM + CatBoost ensemble). "
-               "The bars start from the model's average forecast.")
-
-
 with tab_fc:
-    code, name, h, row = item_picker("fc")
+    code, h, row = item_controls("fc")
     if row.empty:
-        st.warning("This item has no recent price, so it can't be forecast right now.")
+        st.info("There is no recent official price for this item, so it can't be forecast right now.")
     else:
-        render_forecast(code, name, h, row)
+        art = get_artifacts(h)
+        it = ITEM_BY_CODE.loc[code]
+        X = row.copy()
+        with st.expander("Seen a different price at your market today?"):
+            today = st.number_input(f"Price you see today ({it['unit_words']}, Rs.)", min_value=0.0, value=0.0,
+                                    step=10.0, key="fc_today",
+                                    help="Leave at 0 to use the latest official price.")
+        note = ""
+        if today > 0:
+            X = apply_today_price(X, today)
+            note = (f"<br><span class='note'>Using your price of {rs(today)} instead of the official "
+                    f"{rs(row['base_price'].iloc[0])}.</span>")
+        weeks_old = int(row["weeks_since_obs"].iloc[0])
+        if weeks_old > 0 and today <= 0:
+            note += (f"<br><span class='note'>No official price was reported in the latest week, so the last one "
+                     f"({weeks_old} week{'s' if weeks_old > 1 else ''} old) is used.</span>")
 
-# ------------------------------- What-if -----------------------------------
+        fc = forecast(art, X).iloc[0]
+        answer_card(code, fc, h, note)
+
+        st.markdown("#### Why the model expects this")
+        contrib, why, _ = explain(art, X)
+        left, right = st.columns([1, 1.1])
+        with left:
+            reason_cards(why)
+        with right:
+            st.plotly_chart(history_chart(code, fc, h), width="stretch", config={"displayModeBar": False})
+        with st.expander("See all the factors behind this forecast"):
+            st.plotly_chart(factor_chart(contrib), width="stretch", config={"displayModeBar": False})
+            st.markdown("<p class='note'>Each bar shows how much one factor moves this forecast up (red) or down "
+                        "(green). The effects are measured with SHAP, a standard method for explaining "
+                        "model predictions.</p>", unsafe_allow_html=True)
+
+# ------------------------------- What if -----------------------------------
 with tab_wi:
-    st.info("**Scenario tool.** Change the conditions and see how the model's forecast responds. "
-            "These are hypothetical inputs, not predictions of the weather, the rupee or fuel prices.")
-    code_w, name_w, h_w, row_w = item_picker("wi")
-    if not row_w.empty:
+    st.markdown("Change the conditions below to see how the forecast would respond. "
+                "This is a scenario tool: it doesn't predict the weather, the rupee or fuel prices.")
+    code_w, h_w, row_w = item_controls("wi")
+    if row_w.empty:
+        st.info("There is no recent official price for this item, so it can't be forecast right now.")
+    else:
         art_w = get_artifacts(h_w)
-        region = config.REGION_NAMES.get(str(row_w["region"].iloc[0]), "the growing area")
+        region_key = str(row_w["region"].iloc[0])
+        region = config.REGION_NAMES.get(region_key, "the growing area")
         s1, s2, s3 = st.columns(3)
-        rain = s1.slider(f"Rain in {region} (% of actual)", 50, 300, 100, 10,
-                         help="100% = the rain that actually fell in the last 4 weeks")
-        fxc = s2.slider("Rupee vs US dollar (% change)", -10, 20, 0, 1,
-                        help="Positive = rupee weaker (more rupees per dollar)")
-        dsl = s3.slider("Diesel price (% change)", -20, 30, 0, 1)
+        rain = s1.slider(f"Rain in {region}", 50, 300, 100, 10, format="%d%%", key="wi_rain",
+                         help="100% is the rain that actually fell over the last 4 weeks")
+        fxc = s2.slider("Rupee against the US dollar", -10, 20, 0, 1, format="%+d%%", key="wi_fx",
+                        help="A positive change means a weaker rupee (more rupees per dollar)")
+        dsl = s3.slider("Diesel price", -20, 30, 0, 1, format="%+d%%", key="wi_diesel")
+        if region_key == "colombo":
+            st.markdown("<p class='note'>This item doesn't depend on a particular growing area (it is mostly "
+                        "imported or packaged), so rain has little effect.</p>", unsafe_allow_html=True)
+
         Xs = apply_scenario(row_w, rain / 100, fxc / 100, dsl / 100)
         base_fc = forecast(art_w, row_w).iloc[0]
         scen_fc = forecast(art_w, Xs).iloc[0]
+        diff = scen_fc.forecast_price - base_fc.forecast_price
+        it_w = ITEM_BY_CODE.loc[code_w]
+        target_w = week_words(meta["target_weeks"][str(h_w)])
         cA, cB = st.columns(2)
-        with cA:
-            st.markdown("#### Baseline (actual conditions)")
-            st.metric("Forecast", rs(base_fc.forecast_price), f"{base_fc.change_pct:+.1f}%", delta_color="inverse")
-            st.markdown(badge(base_fc.direction, base_fc.change_pct), unsafe_allow_html=True)
-            st.plotly_chart(shap_chart(explain(art_w, row_w)[0], 6, "Baseline drivers"), width="stretch")
-        with cB:
-            st.markdown("#### Your scenario")
-            st.metric("Forecast", rs(scen_fc.forecast_price),
-                      f"{scen_fc.forecast_price - base_fc.forecast_price:+,.0f} Rs. vs baseline", delta_color="inverse")
-            st.markdown(badge(scen_fc.direction, scen_fc.change_pct), unsafe_allow_html=True)
-            st.plotly_chart(shap_chart(explain(art_w, Xs)[0], 6, "Scenario drivers"), width="stretch")
-        if str(row_w["region"].iloc[0]) == "colombo" and rain != 100:
-            st.caption("This item isn't tied to a growing region (mostly imported or packaged), so rain has little effect.")
+        for col, title, f in [(cA, "With actual conditions", base_fc), (cB, "With your changes", scen_fc)]:
+            c = DIR_COLOR[f.direction]
+            col.markdown(f"""<div class="answer" style="--c:{c}">
+<div class="item">{escape(title)}</div>
+<div class="headline">{rs(f.forecast_price)} <span style="font-size:1.05rem">{escape(it_w['unit_words'])}</span></div>
+<div class="detail">{f.change_pct:+.1f}% by the {target_w} &nbsp;<span class="pill" style="--c:{c}">{DIR_SHORT[f.direction]}</span></div>
+</div>""", unsafe_allow_html=True)
+        if abs(diff) >= 0.5:
+            st.markdown(f"#### Your changes make the forecast {rs(abs(diff))} {'higher' if diff > 0 else 'lower'}")
+        else:
+            st.markdown("#### Your changes don't move the forecast noticeably")
+        st.markdown("<p class='note'>The main reasons in your scenario:</p>", unsafe_allow_html=True)
+        reason_cards(explain(art_w, Xs)[1])
 
 # ---------------------------- Market outlook --------------------------------
 with tab_out:
-    h_o = st.radio("Horizon", config.HORIZONS, index=1, horizontal=True, key="out_h",
-                   format_func=lambda x: "next week" if x == 1 else "4 weeks ahead")
+    h_o = st.segmented_control("Forecast for", options=[4, 1], default=4, key="out_h",
+                               format_func=horizon_words) or 4
     o = outlook[outlook["horizon"] == h_o].copy()
-    st.caption(f"Forecasts for **{meta['target_weeks'][str(h_o)]}**, made from the latest DCS week "
-               f"({meta['latest_week_label']}).")
+    o["product_code"] = o["product_code"].astype(str)
+    o["category"] = o["category"].astype(str)
+    o = o.merge(items[["product_code", "name", "unit_words"]], on="product_code", how="left")
+    target_o = week_words(meta["target_weeks"][str(h_o)])
+    n_up, n_dn = int((o.direction == "Rise").sum()), int((o.direction == "Fall").sum())
+    n_st = len(o) - n_up - n_dn
+    st.markdown(f"""<div class="tiles" style="margin:4px 0 10px">
+<div class="tile"><div class="k">Likely to rise</div><div class="v" style="color:{UP}">{n_up} items</div></div>
+<div class="tile"><div class="k">Stable (within ±5%)</div><div class="v">{n_st} items</div></div>
+<div class="tile"><div class="k">Likely to fall</div><div class="v" style="color:{DOWN}">{n_dn} items</div></div>
+</div>
+<p class="note">Forecasts for the {target_o}, from official prices up to the {LATEST_WORDS}.</p>""",
+                unsafe_allow_html=True)
+
+    def top_list(df, title, color):
+        rows = "".join(
+            f"<div class='list-row'><span class='n'>{escape(str(r.name))}</span>"
+            f"<span class='p'>{rs(r.base_price)} → <b style='color:{color}'>{rs(r.forecast_price)}</b> "
+            f"({r.change_pct:+.1f}%)</span></div>" for r in df.itertuples())
+        return f"<div class='list-card'><h4 style='margin:0 0 6px'>{title}</h4>{rows}</div>"
+
     c1, c2 = st.columns(2)
-    for col, title, asc in [(c1, "📈 Biggest expected rises", False), (c2, "📉 Biggest expected falls", True)]:
-        top = o.sort_values("change_pct", ascending=asc).head(5)
-        col.markdown(f"#### {title}")
-        for _, r in top.iterrows():
-            col.markdown(f"**{r.item_name}**: {rs(r.base_price)} → {rs(r.forecast_price)} "
-                         f"<span style='color:{COLORS[r.direction]}'>({r.change_pct:+.1f}%)</span>",
-                         unsafe_allow_html=True)
-    cats = st.multiselect("Filter by category", sorted(o["category"].unique()))
+    c1.markdown(top_list(o.sort_values("change_pct", ascending=False).head(6), "Biggest expected rises", UP),
+                unsafe_allow_html=True)
+    c2.markdown(top_list(o.sort_values("change_pct").head(6), "Biggest expected falls", DOWN),
+                unsafe_allow_html=True)
+
+    st.markdown("#### All items")
+    f1, f2 = st.columns([2, 1])
+    cats = f1.multiselect("Category", sorted(o["category"].unique()), placeholder="All categories", key="out_cats")
+    show = f2.segmented_control("Show", ["All", "Rising", "Falling"], default="All", key="out_show") or "All"
     if cats:
         o = o[o["category"].isin(cats)]
-    table = o[["item_name", "category", "base_price", "forecast_price", "change_pct", "direction",
+    if show == "Rising":
+        o = o[o["direction"] == "Rise"]
+    elif show == "Falling":
+        o = o[o["direction"] == "Fall"]
+    o["outlook"] = o["direction"].map(DIR_SHORT)
+    table = o[["name", "unit_words", "category", "base_price", "forecast_price", "change_pct", "outlook",
                "low_price", "high_price"]].sort_values("change_pct", ascending=False)
-    st.dataframe(
-        table, hide_index=True, width="stretch",
-        column_config={
-            "item_name": "Item", "category": "Category",
+    if table.empty:
+        st.info("No items match these filters.")
+    else:
+        st.dataframe(table, hide_index=True, width="stretch", height=460, column_config={
+            "name": "Item", "unit_words": "Unit", "category": "Category", "outlook": "Outlook",
             "base_price": st.column_config.NumberColumn("Price now (Rs.)", format="%.0f"),
             "forecast_price": st.column_config.NumberColumn("Forecast (Rs.)", format="%.0f"),
             "change_pct": st.column_config.NumberColumn("Change", format="%+.1f%%"),
-            "direction": "Direction",
-            "low_price": st.column_config.NumberColumn("80% low", format="%.0f"),
-            "high_price": st.column_config.NumberColumn("80% high", format="%.0f"),
+            "low_price": st.column_config.NumberColumn("Likely low (Rs.)", format="%.0f"),
+            "high_price": st.column_config.NumberColumn("Likely high (Rs.)", format="%.0f"),
         })
 
 # -------------------------------- About ------------------------------------
 with tab_about:
-    st.markdown(f"""
-### About PolaPrice LK
-PolaPrice LK forecasts the average retail price of **{meta['n_items']} food items in Colombo markets** one week and four
-weeks ahead. It learns from official weekly prices since 2017 together with the drivers behind them: the USD/LKR exchange
-rate, fuel prices, rain in each item's growing region, wind at the fishing ports and the festival calendar.
+    a1, a2 = st.columns([1.3, 1])
+    with a1:
+        st.markdown(f"""
+### What PolaPrice LK does
+It forecasts the average retail price of **{meta['n_items']} food items in Colombo markets**, one week and four weeks
+ahead, and explains each forecast in plain language.
 
-**Model:** an ensemble of two gradient-boosted tree models (**LightGBM + CatBoost**), tuned with Optuna on time-based
-cross-validation. Each forecast is explained with **SHAP**. Likely ranges are 80% split-conformal intervals.
+### How it works
+1. **Data.** Official weekly prices since 2017 from the Department of Census and Statistics, joined with the USD/LKR
+   exchange rate (Central Bank of Sri Lanka), fuel prices (Ceylon Petroleum Corporation) and weather in each item's
+   growing or fishing area (Open-Meteo).
+2. **Model.** Two gradient-boosted tree models (LightGBM and CatBoost) are combined. They were tuned and tested
+   strictly in time order: trained on data up to 2024 and tested on 2025–26, which they had never seen.
+3. **Explanation.** SHAP measures how much each factor (recent price moves, rain, fuel, the season) pushes a forecast
+   up or down. The likely range is built to contain the real price about 8 times out of 10.
 
-**Data freshness:** latest DCS data **{meta['latest_week_label']}** · models trained on {meta['trained_on']}.
+### How accurate is it?
+On 2025–26, four-week forecasts were on average **10% closer to the real price** than simply assuming the price stays
+the same, and **14% closer for vegetables, onions and fish**. For packaged goods such as rice, sugar and milk powder,
+"no change" is usually the best guess, and the model mostly agrees.
 """)
+    with a2:
+        st.markdown("### Good to know")
+        st.markdown("""
+- Prices are **Colombo District retail averages**, not prices at every market.
+- Sudden shocks, like the 2022 crisis, can't be predicted from past data.
+- Weather is model-based reanalysis data, not rain-gauge readings.
+- These are **statistical estimates, not financial advice**.
+""")
+        st.markdown("### Links")
+        links = [("Dataset on Kaggle", config.KAGGLE_DATASET_URL), ("Source code on GitHub", config.GITHUB_URL)]
+        st.markdown("\n".join(f"- [{n}]({u})" for n, u in links if u))
+        st.markdown(f"<p class='note'>Built by Shinthurie Markandakuganathan for CM3720 Machine Learning. "
+                    f"Data up to the {LATEST_WORDS}.</p>", unsafe_allow_html=True)
+
     if metrics:
-        st.markdown("#### Test results (hold-out 2025–2026, never used for training or tuning)")
-        rows = []
-        for hk, res in metrics.items():
-            for model, m in res["comparison"].items():
-                rows.append({"Horizon": "1 week" if hk == "h1" else "4 weeks", "Model": model,
-                             "MAE (Rs.)": m["MAE_LKR"], "MASE": m["MASE"], "Direction accuracy": m["dir_accuracy"]})
-        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch",
-                     column_config={"MAE (Rs.)": st.column_config.NumberColumn(format="%.1f"),
-                                    "MASE": st.column_config.NumberColumn(format="%.3f"),
-                                    "Direction accuracy": st.column_config.NumberColumn(format="%.3f")})
-        st.caption("MASE < 1 means the model beats the naive 'price stays the same' forecast.")
-    links = [("Kaggle dataset", config.KAGGLE_DATASET_URL), ("GitHub repository", config.GITHUB_URL)]
-    st.markdown("#### Sources and links")
-    st.markdown("\n".join(f"- {n}: {u}" for n, u in links if u) + """
-- Prices: Department of Census and Statistics Sri Lanka (weekly open-market retail prices, Colombo District)
-- Exchange rates: Central Bank of Sri Lanka · Fuel prices: Ceylon Petroleum Corporation
-- Weather: Open-Meteo.com (ERA5 reanalysis, CC BY 4.0)
-""")
-    st.markdown("""
-#### Limitations
-- Colombo District retail averages only, not national or wholesale prices.
-- Sudden shocks (like the 2022 crisis) can't be predicted from past data.
-- For stable packaged goods, "no change" is usually the best guess, and the model mostly agrees.
-- Weather is reanalysis model data, not rain-gauge readings. DCS changed its surveyed markets in Feb 2023.
-
-> ⚠️ **Disclaimer:** these are statistical estimates, not financial advice.
-
-Built by Shinthurie Markandakuganathan for CM3720 Machine Learning.
-""")
+        with st.expander("Detailed test results"):
+            rows = []
+            for hk, res in metrics.items():
+                for model, m in res.get("comparison", {}).items():
+                    rows.append({"Horizon": "1 week" if hk == "h1" else "4 weeks", "Model": model,
+                                 "MAE (Rs.)": m["MAE_LKR"], "MASE": m["MASE"],
+                                 "Direction accuracy": m["dir_accuracy"]})
+            st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", column_config={
+                "MAE (Rs.)": st.column_config.NumberColumn(format="%.1f"),
+                "MASE": st.column_config.NumberColumn(format="%.3f"),
+                "Direction accuracy": st.column_config.NumberColumn(format="%.3f")})
+            st.caption("MASE below 1 means better than the 'price stays the same' forecast. "
+                       "Tested on January 2025 to September 2026, data the models never saw during training.")

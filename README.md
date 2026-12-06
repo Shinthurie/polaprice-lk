@@ -1,4 +1,4 @@
-# 🥕 PolaPrice LK: Sri Lanka Food Price Forecaster
+# PolaPrice LK: Sri Lanka Food Price Forecaster
 
 > **CM3720 Machine Learning: Continuous Assessment** · Shinthurie Markandakuganathan
 >
@@ -7,9 +7,9 @@
 
 | | Link |
 |---|---|
-| 💻 Source code | https://github.com/Shinthurie/polaprice-lk |
-| 📊 Dataset (Kaggle) | _to be added after publishing_ |
-| 🚀 Live app (Streamlit) | _to be added after deployment_ |
+| Source code | https://github.com/Shinthurie/polaprice-lk |
+| Dataset (Kaggle) | _to be added after publishing_ |
+| Live app (Streamlit) | https://polaprice-lk-2nymzxtbbxjyp3qrcaxgjc.streamlit.app/ |
 
 ---
 
@@ -143,13 +143,16 @@ better than the naive "price stays the same" forecast.**
 Full tables and plots: `reports/tables/`, `reports/figures/`, notebooks 02 and 03, and `reports/report.md`.
 
 ## 5. The app
-A Streamlit app with four pages:
-1. **🔮 Forecast:** choose category → item → horizon (and optionally the price you see today). Shows the forecast price,
-   % change, a Rise / Stable / Fall badge, an 80% likely range, the price history chart and **"Why?"** with SHAP reasons.
-2. **🧪 What-if:** change rain in the growing region, the USD/LKR rate and the diesel price and see how the forecast and
-   its explanation change (a scenario tool).
-3. **📊 Market outlook:** 4-week outlook for all items, with the biggest expected rises and falls.
-4. **ℹ️ About:** data sources and links, model and test metrics, limitations and a disclaimer.
+A Streamlit app with four pages, designed for everyday shoppers, vendors and farmers (no jargon, no clutter):
+1. **Price forecast:** search for an item and pick "Next week" or "In 4 weeks". A plain-language answer card says
+   whether the price is likely to rise, fall or stay the same, the expected price, and an 80% likely range. Below it are
+   the top three reasons (from SHAP) and a two-year price chart with the forecast. You can also enter the price you
+   see at your market today.
+2. **What if:** change rain in the growing area, the USD/LKR rate and the diesel price, and compare the forecast with
+   actual conditions side by side (a scenario tool).
+3. **Market outlook:** how many items are likely to rise, stay stable or fall, the biggest expected rises and falls,
+   and a filterable table of all items.
+4. **About:** how it works in three steps, accuracy in plain words, limitations, sources, links and a disclaimer.
 
 The app does no training: it loads saved models and small Parquet files, so it starts fast.
 
