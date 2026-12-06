@@ -1,0 +1,10 @@
+{
+  "latest_week_index": 468,
+  "latest_week_label": "2026-09-W4",
+  "target_weeks": {
+    "1": "2026-10-W1",
+    "4": "2026-10-W4"
+  },
+  "n_items": 106,
+  "trained_on": "2017-01-W1 .. 2026-09-W4"
+}
