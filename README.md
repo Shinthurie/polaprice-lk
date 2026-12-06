@@ -228,6 +228,7 @@ polaprice-lk/
 │   ├── predict.py                # shared inference used by the app
 │   └── export_app_data.py        # final refit + app data export
 ├── tests/
+│   ├── test_app_artifacts.py      # every item gets a sensible forecast for every week
 │   ├── test_build_dataset.py
 │   ├── test_no_leakage.py
 │   └── test_predict_helpers.py

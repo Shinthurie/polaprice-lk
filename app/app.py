@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import calendar
 import json
+import traceback
+from contextlib import contextmanager
 import re
 import sys
 from datetime import date
@@ -73,7 +75,11 @@ st.markdown(f"""
   .note {{color:{MUTED}; font-size:.92rem;}}
   @media (max-width: 640px) {{
     .answer .headline {{font-size:1.45rem;}}
-    .tiles {{grid-template-columns: 1fr;}}
+    .tiles {{grid-template-columns: repeat(3, minmax(0,1fr)); gap:8px;}}
+    .tile {{padding:10px 10px;}}
+    .tile .k {{font-size:.66rem;}}
+    .tile .v {{font-size:1.05rem;}}
+    .pill {{font-size:.74rem; padding:2px 8px;}}
     .list-row {{flex-direction:column; gap:2px;}}
   }}
 </style>
@@ -168,12 +174,26 @@ def dcs_week(d):
 LATEST_WI = int(meta["latest_week_index"])
 LATEST_WORDS = week_words(meta["latest_week_label"])
 LATEST_MONTH = calendar.month_name[week_parts(meta["latest_week_label"])[1]]
-APP_H = sorted(int(k) for k in meta["target_weeks"])
+APP_H = sorted(int(k) for k in meta["target_weeks"]
+               if (config.MODELS_DIR / f"lgbm_h{k}.joblib").exists()
+               and (config.MODELS_DIR / f"catboost_h{k}.cbm").exists())
 TODAY = date.today()
 TODAY_WI = dcs_week(TODAY)
 # offer the weeks from this week onwards (all of them if the data is very old)
 FUTURE_H = [h for h in APP_H if LATEST_WI + h >= TODAY_WI] or APP_H
 THIS_WEEK_H = next((h for h in FUTURE_H if LATEST_WI + h == TODAY_WI), None)
+STALE = TODAY_WI > LATEST_WI + max(APP_H)      # every forecast week is already in the past
+
+
+@contextmanager
+def friendly_errors(what):
+    """Show a plain message instead of a traceback; the details go to the server log."""
+    try:
+        yield
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        st.error(f"Sorry, the {what} couldn't be shown right now. Please try another item or week, "
+                 "or reload the page.")
 
 
 def week_span(h):
@@ -224,9 +244,12 @@ st.markdown(f"""
 <span class="fresh">Today: {TODAY.day} {calendar.month_name[TODAY.month]} {TODAY.year}</span>&nbsp;
 <span class="fresh">Latest official prices: {LATEST_WORDS}</span>
 <p class="note" style="margin-top:-8px">The Department of Census and Statistics publishes weekly prices with a delay,
-so the model forecasts from the latest official week up to 16 weeks ahead. Pick any week from now to the end of next
-month.</p>
+so the model forecasts from the latest official week up to {max(APP_H)} weeks ahead. You can pick any week up to
+{target_words(max(FUTURE_H)).replace('week of ', '')}.</p>
 """, unsafe_allow_html=True)
+if STALE:
+    st.warning(f"These forecasts are out of date: the newest official prices are from the {LATEST_WORDS}, and every "
+               "forecast week has already passed. They are shown for reference only until the data is updated.")
 
 
 def item_controls(key_prefix):
@@ -365,14 +388,14 @@ def history_chart(code, h, own=None):
 tab_fc, tab_wi, tab_out, tab_about = st.tabs(["Price forecast", "What if", "Market outlook", "About"])
 
 # ------------------------------- Forecast ----------------------------------
-with tab_fc:
+with tab_fc, friendly_errors("forecast"):
     code, h = item_controls("fc")
     it = ITEM_BY_CODE.loc[code]
     with st.expander("Know today's price at your market? Start from it"):
-        today = st.number_input(f"Price you see today ({it['unit_words']}, Rs.)", min_value=0.0, value=0.0,
-                                step=10.0, key="fc_today",
-                                help="Leave at 0 to start from the latest official price.")
-    own = today > 0
+        today = st.number_input(f"Price you see today ({it['unit_words']}, Rs.)", min_value=0.0, value=None,
+                                step=10.0, key="fc_today", placeholder="For example 450",
+                                help="Leave empty to start from the latest official price.")
+    own = bool(today) and today > 0
     h_model = model_horizon_from_today(h) if own else h
     row = row_for(code, h_model)
     if row.empty:
@@ -381,6 +404,11 @@ with tab_fc:
         art = get_artifacts(h_model)
         X = row.copy()
         note = ""
+        official = float(row["base_price"].iloc[0])
+        if own and not (official / 3 <= today <= official * 3):
+            st.warning(f"{rs(today)} is very different from the latest official price ({rs(official)} "
+                       f"{it['unit_words']}). Please check the amount and the unit; the forecast below may not be "
+                       "reliable for such a large difference.")
         if own:
             X = apply_today_price(X, today)
             note = (f"<br><span class='note'>Starting from your price today instead of the official "
@@ -413,7 +441,7 @@ with tab_fc:
                         "model predictions.</p>", unsafe_allow_html=True)
 
 # ------------------------------- What if -----------------------------------
-with tab_wi:
+with tab_wi, friendly_errors("scenario"):
     st.markdown("Change the conditions below to see how the forecast would respond. "
                 "This is a scenario tool: it doesn't predict the weather, the rupee or fuel prices. "
                 f"It starts from the latest official prices ({LATEST_WORDS}).")
@@ -430,7 +458,8 @@ with tab_wi:
                          help="100% is the rain that actually fell over the last 4 weeks")
         fxc = s2.slider("Rupee against the US dollar", -10, 20, 0, 1, format="%+d%%", key="wi_fx",
                         help="A positive change means a weaker rupee (more rupees per dollar)")
-        dsl = s3.slider("Diesel price", -20, 30, 0, 1, format="%+d%%", key="wi_diesel")
+        dsl = s3.slider("Diesel price", -20, 30, 0, 1, format="%+d%%", key="wi_diesel",
+                        help="Change in the price of auto diesel, which affects transport costs")
         if region_key == "colombo":
             st.markdown("<p class='note'>This item doesn't depend on a particular growing area (it is mostly "
                         "imported or packaged), so rain has little effect.</p>", unsafe_allow_html=True)
@@ -449,14 +478,16 @@ with tab_wi:
 <div class="detail">{pct(f.change_pct)} in the {target_words(h_w)} &nbsp;<span class="pill" style="--c:{c}">{DIR_SHORT[f.direction]}</span></div>
 </div>""", unsafe_allow_html=True)
         if abs(diff) >= 0.5:
-            st.markdown(f"#### Your changes make the forecast {rs(abs(diff))} {'higher' if diff > 0 else 'lower'}")
+            amount = f"Rs. {abs(diff):,.0f}" if base_fc.forecast_price >= 100 else rs(abs(diff))
+            st.markdown(f"#### Your changes make the forecast {amount} {'higher' if diff > 0 else 'lower'} "
+                        f"({pct(diff / base_fc.forecast_price * 100)})")
         else:
             st.markdown("#### Your changes don't move the forecast noticeably")
         st.markdown("<p class='note'>The main reasons in your scenario:</p>", unsafe_allow_html=True)
         reason_cards(explain(art_w, Xs)[1])
 
 # ---------------------------- Market outlook --------------------------------
-with tab_out:
+with tab_out, friendly_errors("market outlook"):
     h_o = week_picker("out_h")
     o = outlook[outlook["horizon"] == h_o].copy()
     o["product_code"] = o["product_code"].astype(str)
@@ -488,11 +519,14 @@ with tab_out:
     st.markdown("#### All items")
     f1, f2 = st.columns([2, 1])
     cats = f1.multiselect("Category", sorted(o["category"].unique()), placeholder="All categories", key="out_cats")
-    show = f2.segmented_control("Show", ["All", "Rising", "Falling"], default="All", key="out_show") or "All"
+    show = f2.segmented_control("Show", ["All", "Rising", "Stable", "Falling"], default="All",
+                                key="out_show") or "All"
     if cats:
         o = o[o["category"].isin(cats)]
     if show == "Rising":
         o = o[o["direction"] == "Rise"]
+    elif show == "Stable":
+        o = o[o["direction"] == "Stable"]
     elif show == "Falling":
         o = o[o["direction"] == "Fall"]
     o["outlook"] = o["direction"].map(DIR_SHORT)
@@ -503,7 +537,7 @@ with tab_out:
     else:
         st.dataframe(table, hide_index=True, width="stretch", height=460, column_config={
             "name": "Item", "unit_words": "Unit", "category": "Category", "outlook": "Outlook",
-            "base_price": st.column_config.NumberColumn("Price now (Rs.)", format="%.0f"),
+            "base_price": st.column_config.NumberColumn(f"Official price, {LATEST_MONTH[:3]} (Rs.)", format="%.0f"),
             "forecast_price": st.column_config.NumberColumn("Forecast (Rs.)", format="%.0f"),
             "change_pct": st.column_config.NumberColumn("Change", format="%+.1f%%"),
             "low_price": st.column_config.NumberColumn("Likely low (Rs.)", format="%.0f"),
@@ -511,7 +545,7 @@ with tab_out:
         })
 
 # -------------------------------- About ------------------------------------
-with tab_about:
+with tab_about, friendly_errors("page"):
     a1, a2 = st.columns([1.3, 1])
     with a1:
         st.markdown(f"""
@@ -547,8 +581,12 @@ in 2025–26: it contained the real price about 3 times out of 4.
         st.markdown("### Links")
         links = [("Dataset on Kaggle", config.KAGGLE_DATASET_URL), ("Source code on GitHub", config.GITHUB_URL)]
         st.markdown("\n".join(f"- [{n}]({u})" for n, u in links if u))
-        st.markdown(f"<p class='note'>Built by Shinthurie Markandakuganathan for CM3720 Machine Learning. "
-                    f"Data up to the {LATEST_WORDS}.</p>", unsafe_allow_html=True)
+        st.markdown("### Version")
+        st.markdown(f"- Official prices up to the **{LATEST_WORDS}**\n"
+                    f"- Models trained on weekly data from 2017 to the {LATEST_WORDS}\n"
+                    f"- {len(APP_H)} forecast models (1 to {max(APP_H)} weeks ahead), {meta['n_items']} items")
+        st.markdown("<p class='note'>Built by Shinthurie Markandakuganathan for CM3720 Machine Learning.</p>",
+                    unsafe_allow_html=True)
 
     if not live.empty:
         n = len(live)
