@@ -1,4 +1,4 @@
-"""Longer forecast horizons (8, 12 and 16 weeks) for the app.
+"""Longer forecast horizons (8 to 16 weeks) for the app.
 
 DCS publishes weekly prices with a delay of a few weeks, so the latest official week can be
 two or three months behind today. Forecasting 8-16 weeks ahead from the latest official week
@@ -15,7 +15,7 @@ search). Everything else follows the main pipeline:
 Writes models/best_params_h{h}.json, ensemble_h{h}.json, conformal_h{h}.json and
 models/metrics_long.json. The deployment models are refit on all data by src/export_app_data.py.
 
-Usage:  python src/train_long.py [--horizons 8 12 16]
+Usage:  python src/train_long.py [--horizons 8 9 10 ... 16]
 """
 from __future__ import annotations
 

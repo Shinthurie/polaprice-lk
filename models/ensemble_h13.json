@@ -1,0 +1,8 @@
+{
+  "horizon": 13,
+  "method": "weighted_average",
+  "intercept": 0.0,
+  "w_lgbm": 0.3,
+  "w_cat": 0.7,
+  "validation_mae_logret": 0.12798737514343828
+}

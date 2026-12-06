@@ -34,8 +34,8 @@ SEED = 42
 # Task definition
 # --------------------------------------------------------------------------
 HORIZONS = (1, 4)                 # weeks ahead (main models: tuned, full evaluation)
-LONG_HORIZONS = (8, 12, 16)       # extra app horizons (src/train_long.py): DCS publishes with a delay,
-                                  # so these reach "today" and the month after
+LONG_HORIZONS = tuple(range(8, 17))  # extra app horizons 8..16 (src/train_long.py): DCS publishes with a delay,
+                                     # so these reach every week of "today" and the month after
 APP_HORIZONS = HORIZONS + LONG_HORIZONS
 MIN_ITEM_COVERAGE = 0.8           # only model items observed in >= 80% of weeks (106 items)
 

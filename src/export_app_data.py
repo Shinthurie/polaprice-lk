@@ -10,10 +10,12 @@ Writes
   data/app/outlook.parquet                            - precomputed forecasts for every item (Market outlook)
   data/app/meta.json                                  - data freshness and forecast target weeks
 
-Usage:  python src/export_app_data.py
+Usage:  python src/export_app_data.py            # refit every app horizon
+        python src/export_app_data.py --refit 9 10  # refit only these; reuse the saved models for the rest
 """
 from __future__ import annotations
 
+import argparse
 import json
 
 import joblib
@@ -35,6 +37,10 @@ def week_label(wi):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--refit", type=int, nargs="+", default=None,
+                    help="horizons to refit (default: all); the others must already be saved")
+    refit = set(ap.parse_args().refit or config.APP_HORIZONS)
     config.APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
     panel = load_panel()
     last_week = int(panel["week_index"].max())
@@ -43,13 +49,16 @@ def main():
     for h in config.APP_HORIZONS:
         params = json.loads((config.MODELS_DIR / f"best_params_h{h}.json").read_text())
         feats = build_features(panel, h)
-        data = model_rows(feats)
-        print(f"[h={h}] refitting on all {len(data):,} rows "
-              f"({data.week_label.min()} .. {data.week_label.max()})")
-        lgbm = lgbm_fit(data, params["lightgbm"]["params"], params["lightgbm"]["n_estimators_final"])
-        cat = cat_fit(data, params["catboost"]["params"], params["catboost"]["iterations_final"])
-        joblib.dump(lgbm, config.MODELS_DIR / f"lgbm_h{h}.joblib", compress=3)
-        cat.save_model(str(config.MODELS_DIR / f"catboost_h{h}.cbm"))
+        if h in refit:
+            data = model_rows(feats)
+            print(f"[h={h}] refitting on all {len(data):,} rows "
+                  f"({data.week_label.min()} .. {data.week_label.max()})", flush=True)
+            lgbm = lgbm_fit(data, params["lightgbm"]["params"], params["lightgbm"]["n_estimators_final"])
+            cat = cat_fit(data, params["catboost"]["params"], params["catboost"]["iterations_final"])
+            joblib.dump(lgbm, config.MODELS_DIR / f"lgbm_h{h}.joblib", compress=3)
+            cat.save_model(str(config.MODELS_DIR / f"catboost_h{h}.cbm"))
+        else:
+            print(f"[h={h}] using the saved deployment models", flush=True)
 
         latest = feats[feats["week_index"] == last_week].copy()
         latest = latest[latest["base_price"].notna()]
