@@ -179,7 +179,7 @@ sharply between October and December, which past data could not foresee: carrot 
 it is small, but it shows the main weakness: sudden supply shocks. The app shows this check next to the forecast for
 each of the 32 items. Item-level results: `reports/tables/live_check_2026-12-W1.csv`.
 
-Full tables and plots: `reports/tables/`, `reports/figures/`, notebooks 02 and 03, and `reports/report.md`.
+Full tables and plots: `reports/tables/`, `reports/figures/` and notebooks 02 and 03.
 
 ## 5. The app
 A Streamlit app with four pages, designed for everyday shoppers, vendors and farmers (no jargon, no clutter):
@@ -211,9 +211,8 @@ polaprice-lk/
 │   ├── 02_baselines_and_models.ipynb
 │   └── 03_shap_explainability.ipynb
 ├── reports/
-│   ├── figures/                  # all figures used in the report and slides
-│   ├── tables/                   # evaluation tables
-│   └── report.md                 # project report
+│   ├── figures/                  # evaluation and SHAP figures
+│   └── tables/                   # evaluation tables
 ├── src/
 │   ├── config.py                 # paths, horizons, thresholds, CV folds, item→region map, seed
 │   ├── collect_data.py           # downloads the raw sources
