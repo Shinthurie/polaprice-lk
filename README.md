@@ -183,7 +183,7 @@ Full tables and plots: `reports/tables/`, `reports/figures/`, notebooks 02 and 0
 
 ## 5. The app
 A Streamlit app with four pages, designed for everyday shoppers, vendors and farmers (no jargon, no clutter):
-1. **Price forecast:** search for an item and pick a week on the slider, from this week to the end of next month. A plain-language answer card says
+1. **Price forecast:** search for an item and pick a week from the dropdown, from this week to the end of next month. A plain-language answer card says
    whether the price is likely to rise, fall or stay the same, the expected price, and an 80% likely range. Below it are
    the top three reasons (from SHAP) and a two-year price chart with the forecast. You can also enter the price you
    see at your market today.
@@ -289,7 +289,7 @@ a Sinhala/Tamil interface and SMS price alerts for farmers.
 - Angelopoulos & Bates (2021), *A gentle introduction to conformal prediction and distribution-free uncertainty quantification*.
 - pandas, NumPy, scikit-learn, Matplotlib, seaborn, Plotly and Streamlit.
 
-**AI-use statement:** AI assistance (Claude) was used for guidance and code generation. All design choices, results and
+**AI-use statement:** AI assistance (Claude) was used for code generation. All design choices, results and
 interpretations were reviewed by the author.
 
 ## Author

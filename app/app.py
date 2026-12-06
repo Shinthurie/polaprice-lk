@@ -198,10 +198,10 @@ def target_option(h):
 
 def week_picker(key):
     default = THIS_WEEK_H if THIS_WEEK_H is not None else FUTURE_H[0]
-    return st.select_slider("Forecast for the week of", options=FUTURE_H, value=default, key=key,
-                            format_func=target_option,
-                            help="Each step is one week. DCS splits every month into four weeks; "
-                                 "the last one runs from the 22nd to the end of the month.")
+    return st.selectbox("Forecast for the week of", options=FUTURE_H, index=FUTURE_H.index(default), key=key,
+                        format_func=target_option,
+                        help="DCS splits every month into four weeks; "
+                             "the last one runs from the 22nd to the end of the month.")
 
 
 def model_horizon_from_today(h):
@@ -231,9 +231,12 @@ month.</p>
 def item_controls(key_prefix):
     labels = items["label"].tolist()
     default = next((i for i, n in enumerate(items["name"]) if n == "Carrot"), 0)
-    label = st.selectbox("Food item", labels, index=default, key=f"{key_prefix}_item",
-                         help="Start typing to search, for example 'tomato' or 'coconut'")
-    h = week_picker(f"{key_prefix}_h")
+    c1, c2 = st.columns([3, 2])
+    with c1:
+        label = st.selectbox("Food item", labels, index=default, key=f"{key_prefix}_item",
+                             help="Start typing to search, for example 'tomato' or 'coconut'")
+    with c2:
+        h = week_picker(f"{key_prefix}_h")
     code = items.loc[items["label"] == label, "product_code"].iloc[0]
     return code, h
 
