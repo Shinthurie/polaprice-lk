@@ -149,6 +149,11 @@ def rs(x):
     return f"Rs. {x:,.0f}" if x >= 100 else f"Rs. {x:,.2f}"
 
 
+def pct(x):
+    """Signed percentage with a real minus sign, e.g. +3.2% / −7.8%."""
+    return f"{'+' if x >= 0 else '−'}{abs(x):.1f}%"
+
+
 def horizon_words(x):
     return "In 4 weeks" if x == 4 else "Next week"
 
@@ -161,7 +166,10 @@ LATEST_WORDS = week_words(meta["latest_week_label"])
 st.markdown(f"""
 <div class="brand"><span class="brand-name">PolaPrice LK</span>
 <span class="brand-tag">Where food prices in Colombo markets are heading, and why</span></div>
-<span class="fresh">Based on official DCS retail prices up to the {LATEST_WORDS}</span>
+<span class="fresh">Latest official prices: {LATEST_WORDS}</span>
+<p class="note" style="margin-top:-8px">The Department of Census and Statistics publishes weekly prices with a delay
+of a few weeks, so forecasts start from the latest published week. To start from today instead, enter the price you
+see at your market on the Price forecast page.</p>
 """, unsafe_allow_html=True)
 
 
@@ -178,21 +186,25 @@ def item_controls(key_prefix):
     return code, h, row
 
 
-def answer_card(code, fc, h, note=""):
+def answer_card(code, fc, h, note="", own_price=False):
     it = ITEM_BY_CODE.loc[code]
     c = DIR_COLOR[fc.direction]
-    target = week_words(meta["target_weeks"][str(h)])
-    sign = "+" if fc.change_pct >= 0 else "−"
+    weeks = "1 week" if h == 1 else f"{h} weeks"
+    if own_price:
+        when, base_words, now_label = f"about {weeks} from today", "the price you entered", "Your price today"
+    else:
+        when = f"the {week_words(meta['target_weeks'][str(h)])}"
+        base_words, now_label = "the latest official price", "Latest official price"
     st.markdown(f"""
 <div class="answer" style="--c:{c}">
   <div class="item">{escape(it["name"])} · {escape(it["unit_words"])}</div>
   <div class="headline">The price is <span>{DIR_WORDS[fc.direction]}</span></div>
-  <div class="detail">Expected around <b>{rs(fc.forecast_price)}</b> in the {target}
-  ({sign}{abs(fc.change_pct):.1f}% from {rs(fc.base_price)} now).<br>
+  <div class="detail">Expected around <b>{rs(fc.forecast_price)}</b> in {when}
+  ({pct(fc.change_pct)} from {rs(fc.base_price)}, {base_words}).<br>
   Most likely between <b>{rs(fc.low_price)}</b> and <b>{rs(fc.high_price)}</b>.{note}</div>
   <div class="tiles">
-    <div class="tile"><div class="k">Price now</div><div class="v">{rs(fc.base_price)}</div></div>
-    <div class="tile"><div class="k">Forecast</div><div class="v">{rs(fc.forecast_price)}</div></div>
+    <div class="tile"><div class="k">{now_label}</div><div class="v">{rs(fc.base_price)}</div></div>
+    <div class="tile"><div class="k">Forecast, {"next week" if h == 1 else "in 4 weeks"}</div><div class="v">{rs(fc.forecast_price)}</div></div>
     <div class="tile"><div class="k">Outlook</div><div class="v"><span class="pill" style="--c:{c}">{DIR_SHORT[fc.direction]}</span></div></div>
   </div>
 </div>""", unsafe_allow_html=True)
@@ -201,8 +213,8 @@ def answer_card(code, fc, h, note=""):
 def reason_cards(why):
     for r in why:
         up = r["shap"] > 0
-        pct = np.expm1(r["shap"]) * 100
-        eff = f"Pushes the price up ({pct:+.1f}%)" if up else f"Pulls the price down ({pct:+.1f}%)"
+        p = np.expm1(r["shap"]) * 100
+        eff = f"Pushes the price up ({pct(p)})" if up else f"Pulls the price down ({pct(p)})"
         txt = r["text"].split(" — ")[0]
         st.markdown(f"""<div class="reason" style="--c:{UP if up else DOWN}"><div class="eff">{eff}</div>
 <div class="txt">{escape(txt)}</div></div>""", unsafe_allow_html=True)
@@ -213,7 +225,7 @@ def factor_chart(contrib, n=10):
     fig = go.Figure(go.Bar(
         x=top["effect_pct"], y=top["label"], orientation="h",
         marker_color=[UP if v > 0 else DOWN for v in top["effect_pct"]],
-        text=[f"{v:+.1f}%" for v in top["effect_pct"]], textposition="outside", cliponaxis=False,
+        text=[pct(v) for v in top["effect_pct"]], textposition="outside", cliponaxis=False,
         hovertemplate="%{y}: %{x:+.2f}%<extra></extra>"))
     lim = max(1.0, top["effect_pct"].abs().max() * 1.35)
     fig.update_layout(height=70 + 34 * len(top), margin=dict(l=10, r=30, t=10, b=10),
@@ -264,7 +276,7 @@ with tab_fc:
         art = get_artifacts(h)
         it = ITEM_BY_CODE.loc[code]
         X = row.copy()
-        with st.expander("Seen a different price at your market today?"):
+        with st.expander("Start from today's price at your market"):
             today = st.number_input(f"Price you see today ({it['unit_words']}, Rs.)", min_value=0.0, value=0.0,
                                     step=10.0, key="fc_today",
                                     help="Leave at 0 to use the latest official price.")
@@ -279,7 +291,7 @@ with tab_fc:
                      f"({weeks_old} week{'s' if weeks_old > 1 else ''} old) is used.</span>")
 
         fc = forecast(art, X).iloc[0]
-        answer_card(code, fc, h, note)
+        answer_card(code, fc, h, note, own_price=today > 0)
 
         st.markdown("#### Why the model expects this")
         contrib, why, _ = explain(art, X)
@@ -297,7 +309,8 @@ with tab_fc:
 # ------------------------------- What if -----------------------------------
 with tab_wi:
     st.markdown("Change the conditions below to see how the forecast would respond. "
-                "This is a scenario tool: it doesn't predict the weather, the rupee or fuel prices.")
+                "This is a scenario tool: it doesn't predict the weather, the rupee or fuel prices. "
+                f"It starts from the latest official prices ({LATEST_WORDS}).")
     code_w, h_w, row_w = item_controls("wi")
     if row_w.empty:
         st.info("There is no recent official price for this item, so it can't be forecast right now.")
@@ -327,7 +340,7 @@ with tab_wi:
             col.markdown(f"""<div class="answer" style="--c:{c}">
 <div class="item">{escape(title)}</div>
 <div class="headline">{rs(f.forecast_price)} <span style="font-size:1.05rem">{escape(it_w['unit_words'])}</span></div>
-<div class="detail">{f.change_pct:+.1f}% by the {target_w} &nbsp;<span class="pill" style="--c:{c}">{DIR_SHORT[f.direction]}</span></div>
+<div class="detail">{pct(f.change_pct)} by the {target_w} &nbsp;<span class="pill" style="--c:{c}">{DIR_SHORT[f.direction]}</span></div>
 </div>""", unsafe_allow_html=True)
         if abs(diff) >= 0.5:
             st.markdown(f"#### Your changes make the forecast {rs(abs(diff))} {'higher' if diff > 0 else 'lower'}")
@@ -352,14 +365,14 @@ with tab_out:
 <div class="tile"><div class="k">Stable (within ±5%)</div><div class="v">{n_st} items</div></div>
 <div class="tile"><div class="k">Likely to fall</div><div class="v" style="color:{DOWN}">{n_dn} items</div></div>
 </div>
-<p class="note">Forecasts for the {target_o}, from official prices up to the {LATEST_WORDS}.</p>""",
+<p class="note">Forecasts for the {target_o}, {h_o} week{"s" if h_o > 1 else ""} after the latest official prices ({LATEST_WORDS}).</p>""",
                 unsafe_allow_html=True)
 
     def top_list(df, title, color):
         rows = "".join(
             f"<div class='list-row'><span class='n'>{escape(str(r.name))}</span>"
             f"<span class='p'>{rs(r.base_price)} → <b style='color:{color}'>{rs(r.forecast_price)}</b> "
-            f"({r.change_pct:+.1f}%)</span></div>" for r in df.itertuples())
+            f"({pct(r.change_pct)})</span></div>" for r in df.itertuples())
         return f"<div class='list-card'><h4 style='margin:0 0 6px'>{title}</h4>{rows}</div>"
 
     c1, c2 = st.columns(2)
