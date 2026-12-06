@@ -32,6 +32,7 @@ st.set_page_config(page_title="PolaPrice LK · Food price forecasts", layout="wi
 # --------------------------------------------------------------------------
 NAVY, SAND, INK, MUTED = "#14213D", "#F1EADB", "#3D4656", "#6B7385"
 UP, DOWN, FLAT = "#B23A24", "#1F7A70", "#5B6474"
+WARN = "#A86A12"
 DIR_COLOR = {"Rise": UP, "Fall": DOWN, "Stable": FLAT}
 DIR_FILL = {"Rise": "rgba(178,58,36,0.13)", "Fall": "rgba(31,122,112,0.13)", "Stable": "rgba(91,100,116,0.13)"}
 DIR_WORDS = {"Rise": "likely to go up", "Fall": "likely to come down", "Stable": "likely to stay about the same"}
@@ -299,23 +300,23 @@ def forecast_path(code):
 
 
 def live_card(code):
-    """Real retail prices this week (CBSL Daily Price Report) next to the model's forecast for the same week."""
-    if live.empty or code not in set(live["product_code"]):
-        return
-    r = live[live["product_code"] == code].iloc[0]
-    d0, d1 = date.fromisoformat(r["week_first"]), date.fromisoformat(r["week_last_report"])
-    markets = " and ".join(f"{m} {rs(r[f'week_{m}'])}" for m in ("Pettah", "Narahenpita")
-                           if pd.notna(r.get(f"week_{m}")))
-    hit = r["forecast_dir"] == r["actual_dir"]
-    verdict = ("The model got the direction right." if hit else
-               "The model missed this move: real prices often jump suddenly after bad weather or supply problems, "
-               "which past data can't foresee.")
-    st.markdown(f"""<div class="reason" style="--c:{NAVY}; margin-top:12px">
-<div class="eff">Reality check: market prices this week ({d0.day}–{d1.day} {calendar.month_name[d1.month]}, Central Bank daily price report)</div>
-<div class="txt">Retail {markets}. Since late September these prices changed by <b>{pct(r['actual_pct'])}</b>;
-the model expected <b>{pct(r['forecast_pct'])}</b> for this week. {verdict}</div>
-<div class="note">The Central Bank surveys different markets from DCS, so compare the changes, not the price levels.
-To start the forecast from today's price, enter it above.</div></div>""", unsafe_allow_html=True)
+    """General caution, plus recent Central Bank market prices for the items both sources cover."""
+    extra = ""
+    if not live.empty and code in set(live["product_code"]):
+        r = live[live["product_code"] == code].iloc[0]
+        markets = " and ".join(f"{m} {rs(r[f'week_{m}'])}" for m in ("Pettah", "Narahenpita")
+                               if pd.notna(r.get(f"week_{m}")))
+        hit = r["forecast_dir"] == r["actual_dir"]
+        extra = (f"<div class=\"txt\" style=\"margin-top:6px\">Recent Central Bank market prices: {markets}, "
+                 f"<b>{pct(r['actual_pct'])}</b> since the latest official prices, against <b>{pct(r['forecast_pct'])}</b> "
+                 f"expected by the model. "
+                 + ("The model has the direction right." if hit else
+                    "Prices have moved differently from what the model expected.") + "</div>")
+    st.markdown(f"""<div class="reason" style="--c:{WARN}; margin-top:12px">
+<div class="eff" style="color:{WARN}">Please note</div>
+<div class="txt">Food prices can jump suddenly after bad weather, poor harvests or supply problems, which past data
+can't foresee. Use the forecast as a guide, check the price at your market, and enter it above to start the forecast
+from it.</div>{extra}</div>""", unsafe_allow_html=True)
 
 
 def history_chart(code, h, own=None):
