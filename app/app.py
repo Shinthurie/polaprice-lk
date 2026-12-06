@@ -113,8 +113,11 @@ def get_data():
     hist = pd.read_parquet(d / "history.parquet")
     outlook = pd.read_parquet(d / "outlook.parquet")
     meta = json.loads((d / "meta.json").read_text())
-    mpath = config.MODELS_DIR / "metrics.json"
-    metrics = json.loads(mpath.read_text()) if mpath.exists() else {}
+    metrics = {}
+    for name in ("metrics.json", "metrics_long.json"):
+        mpath = config.MODELS_DIR / name
+        if mpath.exists():
+            metrics.update(json.loads(mpath.read_text()))
 
     items = latest.drop_duplicates("product_code")[["product_code", "item_name", "category", "unit"]].copy()
     for c in ["product_code", "item_name", "category", "unit"]:
@@ -154,11 +157,42 @@ def pct(x):
     return f"{'+' if x >= 0 else '−'}{abs(x):.1f}%"
 
 
-def horizon_words(x):
-    return "In 4 weeks" if x == 4 else "Next week"
+def dcs_week(d):
+    """DCS week index (1 = 2017-01-W1) of a calendar date; DCS uses 4 weeks per month."""
+    return (d.year - 2017) * 48 + (d.month - 1) * 4 + min((d.day - 1) // 7, 3) + 1
 
 
+LATEST_WI = int(meta["latest_week_index"])
 LATEST_WORDS = week_words(meta["latest_week_label"])
+LATEST_MONTH = calendar.month_name[week_parts(meta["latest_week_label"])[1]]
+APP_H = sorted(int(k) for k in meta["target_weeks"])
+TODAY = date.today()
+TODAY_WI = dcs_week(TODAY)
+# offer the forecast dates that are still ahead of today (all of them if the data is very old)
+FUTURE_H = [h for h in APP_H if LATEST_WI + h >= TODAY_WI] or APP_H
+
+
+def target_words(h, short=False):
+    y, m, w = week_parts(meta["target_weeks"][str(h)])
+    if w == 4:
+        return f"End of {calendar.month_name[m][:3]} {y}" if short else f"end of {calendar.month_name[m]} {y}"
+    return week_words(meta["target_weeks"][str(h)])
+
+
+def target_option(h):
+    t = target_words(h)
+    return t[0].upper() + t[1:]
+
+
+def model_horizon_from_today(h):
+    """When the user gives today's price, pick the model whose horizon best matches today -> target."""
+    gap = max(1, LATEST_WI + h - TODAY_WI)
+    return min(APP_H, key=lambda k: (abs(k - gap), k))
+
+
+def row_for(code, h):
+    return latest[(latest["product_code"].astype(str) == code) & (latest["horizon"] == h)]
+
 
 # --------------------------------------------------------------------------
 # Building blocks
@@ -167,44 +201,40 @@ st.markdown(f"""
 <div class="brand"><span class="brand-name">PolaPrice LK</span>
 <span class="brand-tag">Where food prices in Colombo markets are heading, and why</span></div>
 <span class="fresh">Latest official prices: {LATEST_WORDS}</span>
-<p class="note" style="margin-top:-8px">The Department of Census and Statistics publishes weekly prices with a delay
-of a few weeks, so forecasts start from the latest published week. To start from today instead, enter the price you
-see at your market on the Price forecast page.</p>
+<p class="note" style="margin-top:-8px">The Department of Census and Statistics publishes weekly prices with a delay,
+so the model looks up to 16 weeks ahead of the latest official week. That covers today and the month after.</p>
 """, unsafe_allow_html=True)
 
 
 def item_controls(key_prefix):
-    c1, c2 = st.columns([2.2, 1])
+    c1, c2 = st.columns([1.6, 1.4])
     labels = items["label"].tolist()
     default = next((i for i, n in enumerate(items["name"]) if n == "Carrot"), 0)
     label = c1.selectbox("Food item", labels, index=default, key=f"{key_prefix}_item",
                          help="Start typing to search, for example 'tomato' or 'coconut'")
-    h = c2.segmented_control("Forecast for", options=[4, 1], default=4, key=f"{key_prefix}_h",
-                             format_func=horizon_words) or 4
+    h = c2.segmented_control("Price by", options=FUTURE_H, default=FUTURE_H[0], key=f"{key_prefix}_h",
+                             format_func=target_option) or FUTURE_H[0]
     code = items.loc[items["label"] == label, "product_code"].iloc[0]
-    row = latest[(latest["product_code"].astype(str) == code) & (latest["horizon"] == h)]
-    return code, h, row
+    return code, h
 
 
 def answer_card(code, fc, h, note="", own_price=False):
     it = ITEM_BY_CODE.loc[code]
     c = DIR_COLOR[fc.direction]
-    weeks = "1 week" if h == 1 else f"{h} weeks"
     if own_price:
-        when, base_words, now_label = f"about {weeks} from today", "the price you entered", "Your price today"
+        base_words, now_label = "the price you entered for today", "Your price today"
     else:
-        when = f"the {week_words(meta['target_weeks'][str(h)])}"
-        base_words, now_label = "the latest official price", "Latest official price"
+        base_words, now_label = f"the latest official price, {LATEST_MONTH}", f"Official price, {LATEST_MONTH[:3]}"
     st.markdown(f"""
 <div class="answer" style="--c:{c}">
   <div class="item">{escape(it["name"])} · {escape(it["unit_words"])}</div>
   <div class="headline">The price is <span>{DIR_WORDS[fc.direction]}</span></div>
-  <div class="detail">Expected around <b>{rs(fc.forecast_price)}</b> in {when}
+  <div class="detail">Expected around <b>{rs(fc.forecast_price)}</b> by the {target_words(h)}
   ({pct(fc.change_pct)} from {rs(fc.base_price)}, {base_words}).<br>
   Most likely between <b>{rs(fc.low_price)}</b> and <b>{rs(fc.high_price)}</b>.{note}</div>
   <div class="tiles">
     <div class="tile"><div class="k">{now_label}</div><div class="v">{rs(fc.base_price)}</div></div>
-    <div class="tile"><div class="k">Forecast, {"next week" if h == 1 else "in 4 weeks"}</div><div class="v">{rs(fc.forecast_price)}</div></div>
+    <div class="tile"><div class="k">Forecast, {target_words(h, short=True)}</div><div class="v">{rs(fc.forecast_price)}</div></div>
     <div class="tile"><div class="k">Outlook</div><div class="v"><span class="pill" style="--c:{c}">{DIR_SHORT[fc.direction]}</span></div></div>
   </div>
 </div>""", unsafe_allow_html=True)
@@ -236,28 +266,54 @@ def factor_chart(contrib, n=10):
     return fig
 
 
-def history_chart(code, fc, h):
+def forecast_path(code):
+    """Forecasts for every horizon from the latest official price, for the chart."""
+    rows = []
+    for h in APP_H:
+        r = row_for(code, h)
+        if not r.empty:
+            f = forecast(get_artifacts(h), r).iloc[0]
+            rows.append({"h": h, "date": pd.Timestamp(week_date(meta["target_weeks"][str(h)])),
+                         "price": f.forecast_price, "low": f.low_price, "high": f.high_price})
+    return pd.DataFrame(rows)
+
+
+def history_chart(code, h, own=None):
     hi = hist[hist["product_code"].astype(str) == code].copy()
-    hi = hi[hi["week_index"] > meta["latest_week_index"] - 2 * 48].dropna(subset=["price_lkr"])
-    hi = hi.sort_values("week_index")
+    hi = hi[hi["week_index"] > LATEST_WI - 2 * 48].dropna(subset=["price_lkr"]).sort_values("week_index")
     hi["date"] = pd.to_datetime(hi["week_start"])
-    last_date = pd.Timestamp(week_date(meta["latest_week_label"]))
-    tdate = pd.Timestamp(week_date(meta["target_weeks"][str(h)]))
-    c = DIR_COLOR[fc.direction]
+    path = forecast_path(code)
+    last = hi.iloc[-1]
+    x0, y0 = last["date"], float(last["price_lkr"])
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=hi["date"], y=hi["price_lkr"], mode="lines", name="Official price (DCS)",
                              line=dict(color=NAVY, width=2.2),
                              hovertemplate="%{x|%d %b %Y}: Rs. %{y:,.0f}<extra></extra>"))
-    fig.add_trace(go.Scatter(x=[last_date, tdate, tdate, last_date],
-                             y=[fc.base_price, fc.high_price, fc.low_price, fc.base_price],
-                             fill="toself", fillcolor=DIR_FILL[fc.direction], line=dict(width=0),
-                             name="Likely range", hoverinfo="skip"))
-    fig.add_trace(go.Scatter(x=[last_date, tdate], y=[fc.base_price, fc.forecast_price], mode="lines+markers",
-                             name="Forecast", line=dict(color=c, width=2.5, dash="dash"),
-                             marker=dict(size=[0, 11], color=c),
-                             hovertemplate="%{x|%d %b %Y}: Rs. %{y:,.0f}<extra></extra>"))
-    fig.update_layout(height=340, margin=dict(l=10, r=10, t=30, b=10), yaxis_title="Rs.",
-                      title=dict(text="Last two years and the forecast", font=dict(size=14, color=NAVY)),
+    if not path.empty:
+        xs = [x0] + path["date"].tolist()
+        fig.add_trace(go.Scatter(x=xs + xs[::-1],
+                                 y=[y0] + path["high"].tolist() + path["low"].tolist()[::-1] + [y0],
+                                 fill="toself", fillcolor="rgba(178,58,36,0.10)", line=dict(width=0),
+                                 name="Likely range", hoverinfo="skip"))
+        sel = (path["h"] == h).tolist()
+        fig.add_trace(go.Scatter(x=xs, y=[y0] + path["price"].tolist(), mode="lines+markers", name="Forecast",
+                                 line=dict(color=UP, width=2.5, dash="dash"),
+                                 marker=dict(size=[0] + [13 if s else 7 for s in sel], color=UP),
+                                 hovertemplate="%{x|%b %Y}: Rs. %{y:,.0f}<extra></extra>"))
+    if own is not None:
+        today_ts, own_price, (t_ts, t_price) = own
+        fig.add_trace(go.Scatter(x=[today_ts, t_ts], y=[own_price, t_price], mode="lines+markers",
+                                 name="From your price", line=dict(color=DOWN, width=2.5, dash="dot"),
+                                 marker=dict(size=[10, 12], color=DOWN),
+                                 hovertemplate="%{x|%d %b %Y}: Rs. %{y:,.0f}<extra></extra>"))
+    t = pd.Timestamp(TODAY)
+    end = path["date"].max() if not path.empty else x0
+    if hi["date"].min() <= t <= end:
+        fig.add_vline(x=t, line=dict(color=MUTED, width=1, dash="dot"))
+        fig.add_annotation(x=t, y=1, yref="paper", text="Today", showarrow=False, yanchor="bottom",
+                           font=dict(size=12, color=MUTED))
+    fig.update_layout(height=360, margin=dict(l=10, r=10, t=40, b=10), yaxis_title="Rs.",
+                      title=dict(text="Last two years and the forecast path", font=dict(size=14, color=NAVY)),
                       plot_bgcolor="#FFFFFF", paper_bgcolor="rgba(0,0,0,0)", font=dict(color=INK),
                       legend=dict(orientation="h", y=-0.15))
     fig.update_yaxes(gridcolor="#EEE7D8")
@@ -269,37 +325,45 @@ tab_fc, tab_wi, tab_out, tab_about = st.tabs(["Price forecast", "What if", "Mark
 
 # ------------------------------- Forecast ----------------------------------
 with tab_fc:
-    code, h, row = item_controls("fc")
+    code, h = item_controls("fc")
+    it = ITEM_BY_CODE.loc[code]
+    with st.expander("Know today's price at your market? Start from it"):
+        today = st.number_input(f"Price you see today ({it['unit_words']}, Rs.)", min_value=0.0, value=0.0,
+                                step=10.0, key="fc_today",
+                                help="Leave at 0 to start from the latest official price.")
+    own = today > 0
+    h_model = model_horizon_from_today(h) if own else h
+    row = row_for(code, h_model)
     if row.empty:
         st.info("There is no recent official price for this item, so it can't be forecast right now.")
     else:
-        art = get_artifacts(h)
-        it = ITEM_BY_CODE.loc[code]
+        art = get_artifacts(h_model)
         X = row.copy()
-        with st.expander("Start from today's price at your market"):
-            today = st.number_input(f"Price you see today ({it['unit_words']}, Rs.)", min_value=0.0, value=0.0,
-                                    step=10.0, key="fc_today",
-                                    help="Leave at 0 to use the latest official price.")
         note = ""
-        if today > 0:
+        if own:
             X = apply_today_price(X, today)
-            note = (f"<br><span class='note'>Using your price of {rs(today)} instead of the official "
-                    f"{rs(row['base_price'].iloc[0])}.</span>")
+            note = (f"<br><span class='note'>Starting from your price today instead of the official "
+                    f"{LATEST_MONTH} price of {rs(row['base_price'].iloc[0])} "
+                    f"(uses the {h_model}-week model).</span>")
         weeks_old = int(row["weeks_since_obs"].iloc[0])
-        if weeks_old > 0 and today <= 0:
+        if weeks_old > 0 and not own:
             note += (f"<br><span class='note'>No official price was reported in the latest week, so the last one "
-                     f"({weeks_old} week{'s' if weeks_old > 1 else ''} old) is used.</span>")
+                     f"({weeks_old} week{'s' if weeks_old > 1 else ''} earlier) is used.</span>")
 
         fc = forecast(art, X).iloc[0]
-        answer_card(code, fc, h, note, own_price=today > 0)
+        answer_card(code, fc, h, note, own_price=own)
 
         st.markdown("#### Why the model expects this")
         contrib, why, _ = explain(art, X)
-        left, right = st.columns([1, 1.1])
+        left, right = st.columns([1, 1.15])
         with left:
             reason_cards(why)
         with right:
-            st.plotly_chart(history_chart(code, fc, h), width="stretch", config={"displayModeBar": False})
+            own_line = None
+            if own:
+                own_line = (pd.Timestamp(TODAY), today,
+                            (pd.Timestamp(week_date(meta["target_weeks"][str(h)])), fc.forecast_price))
+            st.plotly_chart(history_chart(code, h, own_line), width="stretch", config={"displayModeBar": False})
         with st.expander("See all the factors behind this forecast"):
             st.plotly_chart(factor_chart(contrib), width="stretch", config={"displayModeBar": False})
             st.markdown("<p class='note'>Each bar shows how much one factor moves this forecast up (red) or down "
@@ -311,7 +375,8 @@ with tab_wi:
     st.markdown("Change the conditions below to see how the forecast would respond. "
                 "This is a scenario tool: it doesn't predict the weather, the rupee or fuel prices. "
                 f"It starts from the latest official prices ({LATEST_WORDS}).")
-    code_w, h_w, row_w = item_controls("wi")
+    code_w, h_w = item_controls("wi")
+    row_w = row_for(code_w, h_w)
     if row_w.empty:
         st.info("There is no recent official price for this item, so it can't be forecast right now.")
     else:
@@ -333,14 +398,13 @@ with tab_wi:
         scen_fc = forecast(art_w, Xs).iloc[0]
         diff = scen_fc.forecast_price - base_fc.forecast_price
         it_w = ITEM_BY_CODE.loc[code_w]
-        target_w = week_words(meta["target_weeks"][str(h_w)])
         cA, cB = st.columns(2)
         for col, title, f in [(cA, "With actual conditions", base_fc), (cB, "With your changes", scen_fc)]:
             c = DIR_COLOR[f.direction]
             col.markdown(f"""<div class="answer" style="--c:{c}">
 <div class="item">{escape(title)}</div>
 <div class="headline">{rs(f.forecast_price)} <span style="font-size:1.05rem">{escape(it_w['unit_words'])}</span></div>
-<div class="detail">{pct(f.change_pct)} by the {target_w} &nbsp;<span class="pill" style="--c:{c}">{DIR_SHORT[f.direction]}</span></div>
+<div class="detail">{pct(f.change_pct)} by the {target_words(h_w)} &nbsp;<span class="pill" style="--c:{c}">{DIR_SHORT[f.direction]}</span></div>
 </div>""", unsafe_allow_html=True)
         if abs(diff) >= 0.5:
             st.markdown(f"#### Your changes make the forecast {rs(abs(diff))} {'higher' if diff > 0 else 'lower'}")
@@ -351,13 +415,12 @@ with tab_wi:
 
 # ---------------------------- Market outlook --------------------------------
 with tab_out:
-    h_o = st.segmented_control("Forecast for", options=[4, 1], default=4, key="out_h",
-                               format_func=horizon_words) or 4
+    h_o = st.segmented_control("Price by", options=FUTURE_H, default=FUTURE_H[0], key="out_h",
+                               format_func=target_option) or FUTURE_H[0]
     o = outlook[outlook["horizon"] == h_o].copy()
     o["product_code"] = o["product_code"].astype(str)
     o["category"] = o["category"].astype(str)
     o = o.merge(items[["product_code", "name", "unit_words"]], on="product_code", how="left")
-    target_o = week_words(meta["target_weeks"][str(h_o)])
     n_up, n_dn = int((o.direction == "Rise").sum()), int((o.direction == "Fall").sum())
     n_st = len(o) - n_up - n_dn
     st.markdown(f"""<div class="tiles" style="margin:4px 0 10px">
@@ -365,7 +428,7 @@ with tab_out:
 <div class="tile"><div class="k">Stable (within ±5%)</div><div class="v">{n_st} items</div></div>
 <div class="tile"><div class="k">Likely to fall</div><div class="v" style="color:{DOWN}">{n_dn} items</div></div>
 </div>
-<p class="note">Forecasts for the {target_o}, {h_o} week{"s" if h_o > 1 else ""} after the latest official prices ({LATEST_WORDS}).</p>""",
+<p class="note">Expected prices by the {target_words(h_o)}, compared with the latest official prices ({LATEST_WORDS}).</p>""",
                 unsafe_allow_html=True)
 
     def top_list(df, title, color):
@@ -412,8 +475,9 @@ with tab_about:
     with a1:
         st.markdown(f"""
 ### What PolaPrice LK does
-It forecasts the average retail price of **{meta['n_items']} food items in Colombo markets**, one week and four weeks
-ahead, and explains each forecast in plain language.
+It forecasts the average retail price of **{meta['n_items']} food items in Colombo markets** from 1 to 16 weeks
+ahead, and explains each forecast in plain language. Official prices are published with a delay, so the longer
+forecasts are the ones that reach today and the weeks after it.
 
 ### How it works
 1. **Data.** Official weekly prices since 2017 from the Department of Census and Statistics, joined with the USD/LKR
@@ -426,8 +490,10 @@ ahead, and explains each forecast in plain language.
 
 ### How accurate is it?
 On 2025–26, four-week forecasts were on average **10% closer to the real price** than simply assuming the price stays
-the same, and **14% closer for vegetables, onions and fish**. For packaged goods such as rice, sugar and milk powder,
-"no change" is usually the best guess, and the model mostly agrees.
+the same, and **14% closer for vegetables, onions and fish**. Longer forecasts (8 to 16 weeks) were **15–19% closer**
+(23–29% for vegetables, onions and fish). For packaged goods such as rice, sugar and milk powder, "no change" is
+usually the best guess, and the model mostly agrees. For the longer forecasts the likely range was a little too narrow
+in 2025–26: it contained the real price about 3 times out of 4.
 """)
     with a2:
         st.markdown("### Good to know")
@@ -446,9 +512,10 @@ the same, and **14% closer for vegetables, onions and fish**. For packaged goods
     if metrics:
         with st.expander("Detailed test results"):
             rows = []
-            for hk, res in metrics.items():
+            for hk, res in sorted(metrics.items(), key=lambda kv: int(kv[0][1:])):
                 for model, m in res.get("comparison", {}).items():
-                    rows.append({"Horizon": "1 week" if hk == "h1" else "4 weeks", "Model": model,
+                    n = int(hk[1:])
+                    rows.append({"Horizon": f"{n} week{'s' if n > 1 else ''}", "Model": model,
                                  "MAE (Rs.)": m["MAE_LKR"], "MASE": m["MASE"],
                                  "Direction accuracy": m["dir_accuracy"]})
             st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", column_config={
