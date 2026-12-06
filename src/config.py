@@ -122,4 +122,4 @@ SHOWCASE_ITEMS = [
 # Links (filled in once published)
 KAGGLE_DATASET_URL = ""           # set after the dataset is published on Kaggle
 GITHUB_URL = "https://github.com/Shinthurie/polaprice-lk"
-APP_URL = ""
+APP_URL = "https://polaprice-lk-2nymzxtbbxjyp3qrcaxgjc.streamlit.app/"
