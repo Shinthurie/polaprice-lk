@@ -33,7 +33,10 @@ SEED = 42
 # --------------------------------------------------------------------------
 # Task definition
 # --------------------------------------------------------------------------
-HORIZONS = (1, 4)                 # weeks ahead
+HORIZONS = (1, 4)                 # weeks ahead (main models: tuned, full evaluation)
+LONG_HORIZONS = (8, 12, 16)       # extra app horizons (src/train_long.py): DCS publishes with a delay,
+                                  # so these reach "today" and the month after
+APP_HORIZONS = HORIZONS + LONG_HORIZONS
 MIN_ITEM_COVERAGE = 0.8           # only model items observed in >= 80% of weeks (106 items)
 
 # Direction label derived from the forecast log return.

@@ -1,6 +1,7 @@
 """Refit the deployment models on ALL data and export the small files the app needs.
 
-Requires models/best_params_h{1,4}.json and models/ensemble_h{1,4}.json (src/train.py, src/ensemble.py).
+Requires models/best_params_h{h}.json, ensemble_h{h}.json and conformal_h{h}.json for every app horizon
+(h = 1, 4 from src/train.py + src/ensemble.py; h = 8, 12, 16 from src/train_long.py).
 
 Writes
   models/lgbm_h{h}.joblib, models/catboost_h{h}.cbm   - deployment models (all data)
@@ -39,7 +40,7 @@ def main():
     last_week = int(panel["week_index"].max())
     latest_rows, outlook = [], []
 
-    for h in config.HORIZONS:
+    for h in config.APP_HORIZONS:
         params = json.loads((config.MODELS_DIR / f"best_params_h{h}.json").read_text())
         feats = build_features(panel, h)
         data = model_rows(feats)
@@ -73,13 +74,13 @@ def main():
     meta = {
         "latest_week_index": last_week,
         "latest_week_label": week_label(last_week),
-        "target_weeks": {str(h): week_label(last_week + h) for h in config.HORIZONS},
+        "target_weeks": {str(h): week_label(last_week + h) for h in config.APP_HORIZONS},
         "n_items": int(latest["product_code"].nunique()),
         "trained_on": f"{panel.week_label.min()} .. {panel.week_label.max()}",
     }
     (config.APP_DATA_DIR / "meta.json").write_text(json.dumps(meta, indent=2))
 
-    sizes = {p.name: p.stat().st_size / 1e6 for p in list(config.MODELS_DIR.glob("*_h[14].*"))
+    sizes = {p.name: p.stat().st_size / 1e6 for p in list(config.MODELS_DIR.glob("*_h[0-9]*.*"))
              + list(config.APP_DATA_DIR.glob("*")) if "_test" not in p.name}
     print(json.dumps(meta, indent=2))
     print("artefact sizes (MB):", {k: round(v, 2) for k, v in sorted(sizes.items())})
